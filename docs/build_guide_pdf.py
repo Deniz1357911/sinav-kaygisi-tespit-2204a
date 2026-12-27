@@ -459,7 +459,7 @@ def build_html(data: dict) -> str:
 <h2 class="sub">4.2. Metin NLP, BERTurk, Kriz Katmanı ve XAI (<code>ml/analyzer.py</code>)</h2>
 <ul>
   <li><strong>Araştırma &amp; GPU Modeli (Google Colab):</strong> Türkçe ön-eğitimli Transformer <code>dbmdz/bert-base-turkish-cased</code> (110.6M parametre), L4 GPU üzerinde <code>bfloat16</code> ile 4 epoch ince ayarlanmış ve doğrulama Macro-F1'ine göre en iyi checkpoint (Epoch 2) seçilmiştir.</li>
-  <li><strong>Hızlı Yerel Üretim Modeli:</strong> Her okul bilgisayarında GPU olmadan milisaniyeler içinde çalışabilmesi için <code>TF-IDF (1-2 gram) + Dengeli Lojistik Regresyon</code> ve <code>StandardScaler + RandomForest</code> yerel paketi (<code>sket_multimodal_bundle.joblib</code>) otomatik eğitilip önbelleğe alınır.</li>
+  <li><strong>Hızlı Yerel Üretim + Yerel Ollama LLM (Çevrimdışı Hibrit):</strong> Sistem çalışma anında <strong>Google Colab'a veya hiçbir bulut API'sine bağlanmaz</strong>. Okul bilgisayarında <code>TF-IDF + Lojistik Regresyon</code> + <code>librosa RandomForest</code> motoru çalışır; ayrıca yerel ağdaki <strong>Ollama (<code>http://127.0.0.1:11434</code>, varsayılan <code>qwen2.5:1.5b</code>)</strong> servisi açıksa metin analizi %100 çevrimdışı hibrit (<code>0.55 Ollama + 0.45 Yerel ML</code>) biçimde zenginleştirilir. Ollama kapalıysa sistem kesintisiz olarak yerel ML ile devam eder.</li>
   <li><strong>0–100 Sürekli Kaygı Skoru Haritalaması:</strong> Üç sınıfın olasılık vektöründen beklenen değer hesaplanır:
     <div class="formula">Kaygı Skoru = clip( 16 · P(Düşük) + 52 · P(Orta) + 92 · P(Yüksek),  2.0,  99.0 )</div>
   </li>
@@ -625,7 +625,8 @@ def build_html(data: dict) -> str:
     <tr><td><code>ml/kvkk.py</code></td><td>HMAC-SHA256 anonim kod üretimi, 6 katmanlı PII maskeleme motoru ve KVKK denetim raporu.</td></tr>
     <tr><td><code>ml/audio_features.py</code></td><td>RAM-içi <code>librosa</code> 23 akustik biyobelirteç çıkarıcı, açıklanabilir gösterge üretici ve demo WAV sentezleyici.</td></tr>
     <tr><td><code>ml/dataset_builder.py</code></td><td>1.800 örneklik sıfır şablon sızıntılı (disjoint) Türkçe ortaokul/LGS sınav kaygısı metin + akustik veri seti oluşturucu.</td></tr>
-    <tr><td><code>ml/analyzer.py</code></td><td>Çok modlu analiz motoru, 4 psikometrik alt boyut puanlayıcı, XAI kelime katkısı, kriz katmanı ve EWMA önceliklendirici.</td></tr>
+    <tr><td><code>ml/ollama_engine.py</code></td><td>%100 çevrimdışı yerel Ollama (<code>127.0.0.1:11434</code>, <code>qwen2.5:1.5b</code>) bağlamsal Türkçe LGS analiz ve 10–14 yaş destek mesajı motoru.</td></tr>
+    <tr><td><code>ml/analyzer.py</code></td><td>Çok modlu analiz motoru (Yerel ML + Ollama hibrit), 4 psikometrik alt boyut puanlayıcı, XAI kelime katkısı, kriz katmanı ve EWMA önceliklendirici.</td></tr>
     <tr><td><code>backend/database.py</code></td><td>Sıfır-PII ve sıfır-ham-ses (<code>CHECK raw_audio_stored = 0</code>) SQLite veritabanı katmanı ve KVKK Md. 7 silme işlemi.</td></tr>
     <tr><td><code>backend/main.py</code></td><td>FastAPI REST API sunucusu, statik web arayüzü dağıtımı ve ilk açılışta 30 anonim profillik okul kohortu yüklemesi.</td></tr>
     <tr><td><code>frontend/index.html, styles.css, app.js</code></td><td>3 sekmeli web arayüzü: Öğrenci Günlüğü &amp; Canlı WAV Ses Kaydı, Rehberlik Triyaj Paneli (SVG EWMA grafiği), KVKK &amp; Bulgular.</td></tr>
@@ -650,6 +651,7 @@ def build_html(data: dict) -> str:
     <tr><td><code>GET</code></td><td><code>/api/kvkk/audit</code></td><td>Canlı veritabanı şema kontrolü (<code>raw_audio_files_stored=0</code>, <code>identity_columns=[]</code>) döndürür.</td></tr>
     <tr><td><code>POST</code></td><td><code>/api/kvkk/test-pii</code></td><td>Girilen örnek metindeki kişisel verileri anlık maskeleyip jüriye gösterir.</td></tr>
     <tr><td><code>DELETE</code></td><td><code>/api/kvkk/student/{{anon_id}}</code></td><td>KVKK Md. 7 gereği anonim koda ait tüm kayıtları kalıcı olarak siler.</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/ollama/status</code></td><td>Yerel Ollama (<code>127.0.0.1:11434</code>) servis ve kurulu Türkçe model durumunu döndürür.</td></tr>
     <tr><td><code>GET</code></td><td><code>/api/model/metrics</code></td><td>Yerel model ve Google Colab L4 GPU BERTurk/ablasyon/simülasyon metriklerini sunar.</td></tr>
   </tbody>
 </table>
@@ -664,10 +666,10 @@ def build_html(data: dict) -> str:
 </p>
 <ol>
   <li><code>RehberNabiz_Setup.exe</code> dosyasını çalıştırın ve kurulum klasörünü onaylayın (varsayılan: <code>%LOCALAPPDATA%\\RehberNabiz</code>).</li>
-  <li>Kurulum sihirbazı gömülü proje dosyalarını çıkarır; <code>uv</code> paket yöneticisi yoksa otomatik indirir.</li>
-  <li><code>uv</code> aracılığıyla izole <strong>Python 3.12</strong> sanal ortamı (<code>.venv</code>) oluşturulur ve <code>requirements.txt</code> içindeki tüm kütüphaneler (FastAPI, Uvicorn, librosa, scikit-learn, soundfile, matplotlib, python-docx) otomatik kurulur.</li>
-  <li>Yerel çok modlu yapay zeka paketi (<code>sket_multimodal_bundle.joblib</code>) ve 30 anonim profillik demo okul veritabanı hazırlanır; Masaüstüne <strong>RehberNabız</strong> kısayolu eklenir.</li>
-  <li>Kurulum tamamlandığında sunucu otomatik başlar ve tarayıcınızda <code>http://127.0.0.1:8000</code> açılır.</li>
+  <li>Kurulum sihirbazı gömülü proje dosyalarını çıkarır; <code>uv</code> ve izole <strong>Python 3.12</strong> sanal ortamını (<code>.venv</code>) otomatik kurup <code>requirements.txt</code> kütüphanelerini indirir.</li>
+  <li>Seçiliyse <strong>yerel Ollama AI motorunu ve hafif Türkçe <code>qwen2.5:1.5b</code> modelini (~1 GB)</strong> otomatik indirip kurar; böylece sistem internetsiz okul ağında da bağlamsal yapay zeka ile çalışır.</li>
+  <li>Yerel çok modlu yapay zeka paketi (<code>sket_multimodal_bundle.joblib</code>) ve 30 anonim ortaokul profillik demo veritabanı hazırlanır; Masaüstüne <strong>RehberNabız</strong> kısayolu eklenir.</li>
+  <li>Kurulum tamamlandığında sunucu <strong>okul yerel ağında (<code>0.0.0.0:8000</code> — bulutsuz/çevrimdışı)</strong> otomatik başlar ve tarayıcınızda <code>http://127.0.0.1:8000</code> açılır.</li>
 </ol>
 
 <h2 class="sub">7.2. Manuel Kurulum (Geliştiriciler İçin)</h2>

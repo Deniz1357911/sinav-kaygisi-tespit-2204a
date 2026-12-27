@@ -155,3 +155,48 @@ def test_api_end_to_end_multimodal_and_kvkk_erasure():
 
     r_after = client.get(f"/api/counselor/student/{anon_id}")
     assert r_after.status_code == 404
+
+
+def test_ollama_hybrid_fusion_and_offline_fallback(monkeypatch):
+    # 1. /api/ollama/status uç noktası her durumda 200 döner
+    r_st = client.get("/api/ollama/status")
+    assert r_st.status_code == 200
+    assert "available" in r_st.json()
+
+    analyzer = MultimodalAnxietyAnalyzer(auto_train=True)
+
+    # 2. Ollama çevrimdışıyken yerel ML fallback hatasız çalışır
+    monkeypatch.setattr("ml.analyzer.analyze_text_with_ollama", lambda text: None)
+    r_off = analyzer.analyze(text="LGS denemesinde kalbim çok çarpıyor ve ellerim titriyor.", use_ollama=True)
+    assert r_off["ollama_used"] is False
+    assert "Yerel ML" in r_off["ai_engine"]
+
+    # 3. Ollama aktifken hibrit füzyon + kişiselleştirilmiş 10-14 yaş mesajı üretir
+    monkeypatch.setattr(
+        "ml.analyzer.analyze_text_with_ollama",
+        lambda text: {
+            "model": "qwen2.5:1.5b",
+            "risk_level": 0,
+            "anxiety_score": 18.0,
+            "subdimensions": {
+                "bilissel_kuruntu": 20.0,
+                "somatik_belirti": 15.0,
+                "kacinma_tukenmislik": 14.0,
+                "sosyal_aile_baskisi": 18.0,
+            },
+            "key_cues": ["artık panik yapmıyorum", "kontrol bende"],
+            "student_headline": "Harika bir denge yakalamışsın!",
+            "student_message": "LGS hazırlığında sakin kalabilmen çok değerli.",
+            "student_tip": "Düzenli uyku ve kısa molaları sürdür.",
+            "counselor_hint": "Olumlu baş etme becerisi gözleniyor.",
+        },
+    )
+    r_on = analyzer.analyze(
+        text="Eskiden LGS denemesi öncesi kalbim çok çarpardı ama artık hiç panik yapmıyorum, kontrol bende.",
+        use_ollama=True,
+    )
+    assert r_on["ollama_used"] is True
+    assert "qwen2.5:1.5b" in r_on["ai_engine"]
+    assert r_on["student_feedback"]["headline"] == "Harika bir denge yakalamışsın!"
+    assert r_on["counselor_hint"] == "Olumlu baş etme becerisi gözleniyor."
+

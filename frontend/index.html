@@ -36,8 +36,9 @@
 
   <div class="kvkk-ribbon">
     <div class="container ribbon-inner">
-      <span class="pill-ok">KVKK 6698 Uyumlu</span>
-      <span>Kimlik bilgisi saklanmaz (HMAC-SHA256 anonim kod) • Ham ses kaydı diske yazılmaz (Zero-Retention RAM) • Klinik tanı koymaz, yalnızca rehberlik önceliklendirmesi sunar.</span>
+      <span class="pill-ok">KVKK 6698 • %100 Yerel Ağ</span>
+      <span id="ollama-status-pill" class="badge-subtle">Yerel AI kontrol ediliyor...</span>
+      <span>Kimlik bilgisi saklanmaz • Buluta veri gönderilmez • Ham ses diske yazılmaz (Zero-Retention RAM) • Klinik tanı koymaz.</span>
     </div>
   </div>
 
@@ -77,6 +78,10 @@
             <label class="consent-check">
               <input id="student-consent" type="checkbox" checked />
               <span>KVKK Aydınlatma Metni'ni okudum; verilerimin kimliksiz olarak yalnızca okul rehberlik desteği amacıyla işlenmesine (18 yaş altı veli onamı kapsamında) açık rıza veriyorum.</span>
+            </label>
+            <label class="consent-check">
+              <input id="use-ollama-toggle" type="checkbox" checked />
+              <span><strong>Yerel Ollama LLM (Çevrimdışı)</strong> aktifse bağlamsal Türkçe analiz ve 10–14 yaş destek mesajı için kullan (kapalıysa otomatik yerel ML kullanılır).</span>
             </label>
           </div>
 
@@ -147,6 +152,7 @@
               <div class="feedback-badge-row">
                 <span id="res-risk-pill" class="risk-pill">Düşük</span>
                 <span id="res-modality-pill" class="badge-subtle">Metin</span>
+                <span id="res-engine-pill" class="badge-subtle">Yerel ML</span>
                 <span id="res-score-mono" class="mono score-big">0 / 100</span>
               </div>
               <h2 id="res-headline"></h2>

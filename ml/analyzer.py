@@ -33,6 +33,7 @@ from ml.audio_features import (
 )
 from ml.dataset_builder import RISK_LABELS, build_multimodal_dataset, split_group_stratified
 from ml.kvkk import sanitize_pii
+from ml.ollama_engine import analyze_text_with_ollama, get_ollama_status
 
 MODELS_DIR = Path(__file__).resolve().parent / "models"
 BUNDLE_PATH = MODELS_DIR / "sket_multimodal_bundle.joblib"
@@ -300,10 +301,12 @@ class MultimodalAnxietyAnalyzer:
         self,
         text: Optional[str] = None,
         audio_bytes: Optional[bytes] = None,
+        use_ollama: bool = False,
     ) -> Dict[str, object]:
         """
         Metin, ses veya her ikisini (çok modlu) KVKK uyumlu biçimde analiz eder.
         - Metin varsa önce PII maskelenir.
+        - use_ollama=True ve yerel Ollama servisi açıksa (%100 çevrimdışı) hibrit bağlamsal analiz uygulanır.
         - Ses varsa yalnızca RAM'de akustik öznitelikler çıkarılır, ham ses saklanmaz.
         """
         if not text and not audio_bytes:
@@ -318,6 +321,7 @@ class MultimodalAnxietyAnalyzer:
         text_probs: Optional[np.ndarray] = None
         text_score: Optional[float] = None
         xai_terms: List[Dict[str, object]] = []
+        ollama_res: Optional[Dict[str, object]] = None
 
         if text and text.strip():
             san = sanitize_pii(text.strip())
@@ -329,6 +333,17 @@ class MultimodalAnxietyAnalyzer:
             text_probs = self.text_pipeline.predict_proba([sanitized_text])[0]
             text_score = self._probs_to_score(text_probs)
             xai_terms = self._explain_text(sanitized_text, text_probs)
+
+            if use_ollama:
+                ollama_res = analyze_text_with_ollama(sanitized_text)
+                if ollama_res is not None:
+                    # Yerel Ollama bağlamsal çıktısını olasılık vektörüne yumuşak eşle ve yerel ML ile hibrit birleştir
+                    ol_lvl = int(ollama_res["risk_level"])
+                    ol_probs = np.array([0.08, 0.08, 0.08], dtype=np.float64)
+                    ol_probs[ol_lvl] = 0.84
+                    text_probs = 0.55 * ol_probs + 0.45 * text_probs
+                    text_probs = text_probs / np.sum(text_probs)
+                    text_score = round(0.55 * float(ollama_res["anxiety_score"]) + 0.45 * float(text_score), 1)
 
         audio_features: Optional[Dict[str, float]] = None
         audio_indicators: List[Dict[str, str]] = []
@@ -358,6 +373,10 @@ class MultimodalAnxietyAnalyzer:
 
         risk_level = int(np.argmax(final_probs))
         anxiety_score = self._probs_to_score(final_probs)
+        if ollama_res is not None and audio_probs is None:
+            anxiety_score = round(0.55 * float(ollama_res["anxiety_score"]) + 0.45 * anxiety_score, 1)
+        elif ollama_res is not None and audio_score is not None:
+            anxiety_score = round(0.60 * float(text_score or anxiety_score) + 0.40 * float(audio_score), 1)
         confidence = round(float(np.max(final_probs)), 3)
 
         if crisis_flag:
@@ -365,14 +384,34 @@ class MultimodalAnxietyAnalyzer:
             anxiety_score = max(anxiety_score, 96.0)
 
         subdims = self._score_subdimensions(sanitized_text, anxiety_score)
+        if ollama_res is not None and isinstance(ollama_res.get("subdimensions"), dict):
+            ol_sub = ollama_res["subdimensions"]
+            for k in subdims:
+                if k in ol_sub:
+                    subdims[k] = round(0.55 * float(ol_sub[k]) + 0.45 * float(subdims[k]), 1)
+
         if audio_features and not sanitized_text:
-            # Sadece ses kaydı varsa somatik boyut akustik belirteçlerle ağırlıklandırılır
             subdims["somatik_belirti"] = round(min(98.0, anxiety_score * 1.05), 1)
 
         feedback = self._build_student_feedback(risk_level, crisis_flag, subdims)
+        counselor_hint = ""
+        ai_engine = "Yerel ML (TF-IDF + Librosa)"
+        if ollama_res is not None:
+            ai_engine = f"Yerel Ollama ({ollama_res['model']}) + Yerel ML"
+            counselor_hint = str(ollama_res.get("counselor_hint") or "")
+            if not crisis_flag:
+                if ollama_res.get("student_headline"):
+                    feedback["headline"] = ollama_res["student_headline"]
+                if ollama_res.get("student_message"):
+                    feedback["message"] = ollama_res["student_message"]
+                if ollama_res.get("student_tip"):
+                    feedback["tip"] = ollama_res["student_tip"]
 
         return {
             "modality": modality,
+            "ai_engine": ai_engine,
+            "ollama_used": ollama_res is not None,
+            "counselor_hint": counselor_hint,
             "risk_level": risk_level,
             "risk_label": RISK_LABELS[risk_level],
             "anxiety_score": anxiety_score,

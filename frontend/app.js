@@ -280,6 +280,7 @@ document.getElementById("btn-analyze").addEventListener("click", async () => {
     return;
   }
 
+  const useOllama = document.getElementById("use-ollama-toggle")?.checked ?? true;
   const spinner = document.getElementById("analyze-spinner");
   spinner.classList.remove("hidden");
   try {
@@ -291,6 +292,7 @@ document.getElementById("btn-analyze").addEventListener("click", async () => {
       if (text) fd.append("text", text);
       fd.append("consent_given", "true");
       fd.append("save_to_history", "true");
+      fd.append("use_ollama", useOllama ? "true" : "false");
       fd.append("audio", recordedWavBlob, "voice_inmemory.wav");
       res = await fetch("/api/analyze/multimodal", { method: "POST", body: fd });
     } else if (demoVoiceLevel !== null) {
@@ -304,6 +306,7 @@ document.getElementById("btn-analyze").addEventListener("click", async () => {
           text: text || null,
           consent_given: true,
           save_to_history: true,
+          use_ollama: useOllama,
         }),
       });
     } else {
@@ -316,6 +319,7 @@ document.getElementById("btn-analyze").addEventListener("click", async () => {
           text,
           consent_given: true,
           save_to_history: true,
+          use_ollama: useOllama,
         }),
       });
     }
@@ -344,6 +348,8 @@ function renderStudentResult(data) {
 
   const modNames = { multimodal: "Çok Modlu (Metin + Ses)", text_only: "Metin NLP", audio_only: "Ses Akustik" };
   document.getElementById("res-modality-pill").textContent = modNames[data.modality] || data.modality;
+  const engEl = document.getElementById("res-engine-pill");
+  if (engEl) engEl.textContent = data.ai_engine || "Yerel ML";
   document.getElementById("res-score-mono").textContent = `${data.anxiety_score} / 100`;
 
   document.getElementById("res-headline").textContent = data.student_feedback.headline;
@@ -735,5 +741,27 @@ async function loadScienceMetrics() {
 
 document.getElementById("btn-reload-metrics").addEventListener("click", loadScienceMetrics);
 
+async function refreshOllamaBadge() {
+  const el = document.getElementById("ollama-status-pill");
+  if (!el) return;
+  try {
+    const res = await fetch("/api/ollama/status");
+    const st = await res.json();
+    if (st.available) {
+      el.textContent = `Yerel Ollama AI: Aktif (${st.active_model})`;
+      el.style.background = "#e9f6ef";
+      el.style.color = "#256c4b";
+      el.style.borderColor = "#b8dfc8";
+    } else if (st.service_running) {
+      el.textContent = `Ollama Açık — Model Bekleniyor (${st.recommended_model})`;
+    } else {
+      el.textContent = "Yerel ML Aktif (Ollama kapalı)";
+    }
+  } catch {
+    el.textContent = "Yerel ML Aktif";
+  }
+}
+
 /* İlk çizim */
 drawIdleWave();
+refreshOllamaBadge();

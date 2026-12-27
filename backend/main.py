@@ -6,6 +6,7 @@ FastAPI REST API & Statik Arayüz Sunucusu (KVKK Uyumlu, Sıfır-PII, Sıfır-Ha
 from __future__ import annotations
 
 from pathlib import Path
+import socket
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -36,6 +37,7 @@ from ml.kvkk import (
     generate_anonymous_code,
     sanitize_pii,
 )
+from ml.ollama_engine import get_ollama_status
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -76,6 +78,7 @@ class TextAnalysisRequest(BaseModel):
     text: str = Field(..., min_length=5, max_length=2500)
     consent_given: bool = Field(default=True)
     save_to_history: bool = Field(default=True)
+    use_ollama: bool = Field(default=True)
 
 
 class DemoVoiceRequest(BaseModel):
@@ -85,6 +88,7 @@ class DemoVoiceRequest(BaseModel):
     text: Optional[str] = Field(default=None)
     consent_given: bool = Field(default=True)
     save_to_history: bool = Field(default=True)
+    use_ollama: bool = Field(default=True)
 
 
 class CounselorActionRequest(BaseModel):
@@ -106,15 +110,37 @@ def serve_index():
     return FileResponse(str(index_path))
 
 
+def _detect_lan_urls(port: int = 8000) -> List[str]:
+    urls = [f"http://127.0.0.1:{port}"]
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))
+        ip = s.getsockname()[0]
+        s.close()
+        if ip and not ip.startswith("127."):
+            urls.append(f"http://{ip}:{port}")
+    except Exception:
+        pass
+    return urls
+
+
 @app.get("/api/health")
 def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
-        "service": "RehberNabız SKET-AI (TÜBİTAK 2204-A)",
+        "service": "RehberNabız SKET-AI (Ortaokul / LGS — Yerel Ağ & Ollama)",
         "kvkk_zero_audio_retention": True,
+        "local_only_no_cloud": True,
         "local_model_ready": analyzer.text_pipeline is not None and analyzer.acoustic_pipeline is not None,
+        "ollama": get_ollama_status(),
+        "lan_urls": _detect_lan_urls(),
         "colab_results_loaded": load_colab_results() is not None,
     }
+
+
+@app.get("/api/ollama/status")
+def ollama_status() -> Dict[str, Any]:
+    return get_ollama_status()
 
 
 @app.post("/api/student/register")
@@ -136,7 +162,7 @@ def register_anonymous_student(req: RegisterRequest) -> Dict[str, Any]:
 def analyze_text_entry(req: TextAnalysisRequest) -> Dict[str, Any]:
     if not req.consent_given:
         raise HTTPException(status_code=400, detail="KVKK açık rıza onayı zorunludur.")
-    result = analyzer.analyze(text=req.text)
+    result = analyzer.analyze(text=req.text, use_ollama=req.use_ollama)
     entry_id = None
     if req.save_to_history:
         entry_id = save_entry(
@@ -155,6 +181,7 @@ async def analyze_multimodal_entry(
     text: Optional[str] = Form(None),
     consent_given: bool = Form(True),
     save_to_history: bool = Form(True),
+    use_ollama: bool = Form(True),
     audio: Optional[UploadFile] = File(None),
 ) -> Dict[str, Any]:
     if not consent_given:
@@ -170,7 +197,7 @@ async def analyze_multimodal_entry(
         raise HTTPException(status_code=400, detail="En az bir metin veya ses kaydı sağlanmalıdır.")
 
     try:
-        result = analyzer.analyze(text=text, audio_bytes=audio_bytes)
+        result = analyzer.analyze(text=text, audio_bytes=audio_bytes, use_ollama=use_ollama)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     finally:
@@ -195,7 +222,7 @@ def analyze_demo_voice(req: DemoVoiceRequest) -> Dict[str, Any]:
     if not req.consent_given:
         raise HTTPException(status_code=400, detail="KVKK açık rıza onayı zorunludur.")
     wav_bytes = synthesize_demo_wav(stress_level=req.stress_level, duration_sec=3.0, seed=2204 + req.stress_level * 11)
-    result = analyzer.analyze(text=req.text, audio_bytes=wav_bytes)
+    result = analyzer.analyze(text=req.text, audio_bytes=wav_bytes, use_ollama=req.use_ollama)
     del wav_bytes
 
     entry_id = None

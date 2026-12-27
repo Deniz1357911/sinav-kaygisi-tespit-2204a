@@ -3,7 +3,8 @@
 [![TÜBİTAK 2204-A](https://img.shields.io/badge/TÜBİTAK-2204--A%20Yazılım-185c52?style=for-the-badge)](tubitak_2204a/Proje_Raporu_Odabasi_75_Yil_Ortaokulu.md)
 [![Hedef Kitle](https://img.shields.io/badge/Ortaokul%205--8.%20Sınıf-LGS%20Hazırlık%20%26%20PIKTES-1f4f63?style=for-the-badge)](tubitak_2204a/Kurum_Tanitimi_ve_Basvuru_Metinleri.md)
 [![KVKK 6698](https://img.shields.io/badge/KVKK%206698-Zero--Retention%20%26%20No--PII-256c4b?style=for-the-badge)](tubitak_2204a/Veli_Onam_ve_KVKK_Aydinlatma_Metni.md)
-[![Pytest](https://img.shields.io/badge/Pytest-7%2F7%20Geçti-185c52?style=for-the-badge)](tests/test_system.py)
+[![Pytest](https://img.shields.io/badge/Pytest-8%2F8%20Geçti-185c52?style=for-the-badge)](tests/test_system.py)
+[![Yerel Ollama](https://img.shields.io/badge/Ollama%20Yerel%20Ağ-qwen2.5%3A1.5b%20%28Çevrimdışı%29-265985?style=for-the-badge)](ml/ollama_engine.py)
 
 > **Önemli Belgeler ve Hızlı Erişim:**
 > - **Kurum Tanıtımı, Zayıf Yönler & Daha Az Fırsat Başvuru Metinleri (Odabaşı 75. Yıl Ortaokulu):** [`Kurum_Tanitimi_ve_Basvuru_Metinleri.md`](tubitak_2204a/Kurum_Tanitimi_ve_Basvuru_Metinleri.md)
@@ -41,11 +42,19 @@
 
 ---
 
+## %100 Yerel Ağ (Intranet) & Çevrimdışı Ollama AI Mimarisi
+
+- **Colab'a veya Buluta Bağlanmaz:** Google Colab yalnızca araştırma ve BERTurk/ablasyon kıyaslamaları için çevrimdışı kullanılmıştır. Uygulamanın kendisi okul bilgisayarında **%100 yerel ağda (`0.0.0.0:8000`)** çalışır; hiçbir öğrenci verisi okul dışına çıkmaz.
+- **Yerel Ollama LLM + Yerel ML Hibrit (`ml/ollama_engine.py`):** Bilgisayardaki yerel Ollama servisine (`http://127.0.0.1:11434`, varsayılan hafif model **`qwen2.5:1.5b`**, ~1 GB — GPU olmadan da çalışır) bağlanarak Türkçe olumsuzlamaları anlar ve 10–14 yaşa uygun destekleyici geri bildirim üretir. Ollama kapalıysa otomatik olarak yerel `scikit-learn + librosa` motoruyla kesintisiz devam eder.
+- **Otomatik Kurulum:** `RehberNabiz_Setup.exe` (ve `RehberNabiz_Kurulum.bat`) hedef bilgisayarda Python 3.12, tüm kütüphaneler **ve yerel Ollama + `qwen2.5:1.5b` modelini** tek tıkla otomatik indirip kurar.
+
+---
+
 ## Kurulum ve Çalıştırma
 
-### Seçenek 1 — Tek Tıkla Otomatik Windows Kurulumu
+### Seçenek 1 — Tek Tıkla Otomatik Windows Kurulumu (Python + Ollama Dahil)
 1. [GitHub Releases](../../releases/latest) sayfasından **`RehberNabiz_Setup.exe`** dosyasını indirin ve çalıştırın (veya kaynak içindeki `RehberNabiz_Kurulum.bat` betiğini çalıştırın).
-2. Python 3.12 ortamı, tüm yapay zeka/ses kütüphaneleri, yerel model ve 30 anonim ortaokul profilli demo veritabanı otomatik hazırlanır ve `http://127.0.0.1:8000` açılır.
+2. Kurulum sihirbazı Python 3.12 ortamını, tüm yapay zeka/ses kütüphanelerini ve **yerel Ollama AI + `qwen2.5:1.5b` Türkçe modelini** otomatik kurar, 30 anonim ortaokul profilli demo veritabanını hazırlar ve uygulamayı yerel ağda (`http://127.0.0.1:8000` ve `http://<okul-pc-ip>:8000`) başlatır.
 
 ### Seçenek 2 — Kaynak Koddan Manuel Kurulum
 ```powershell

@@ -21,6 +21,7 @@ namespace RehberNabizSetup
 
             bool silent = false;
             bool noLaunch = false;
+            bool skipOllama = false;
             string customDir = null;
 
             for (int i = 0; i < args.Length; i++)
@@ -29,6 +30,8 @@ namespace RehberNabizSetup
                     silent = true;
                 else if (args[i].Equals("--no-launch", StringComparison.OrdinalIgnoreCase))
                     noLaunch = true;
+                else if (args[i].Equals("--skip-ollama", StringComparison.OrdinalIgnoreCase))
+                    skipOllama = true;
                 else if (args[i].Equals("--dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                     customDir = args[++i];
             }
@@ -41,7 +44,7 @@ namespace RehberNabizSetup
                 try
                 {
                     var engine = new InstallerEngine(msg => Console.WriteLine(msg), pct => { });
-                    engine.RunFullInstall(target, createShortcut: false, launchAfter: !noLaunch);
+                    engine.RunFullInstall(target, createShortcut: false, launchAfter: !noLaunch, installOllama: !skipOllama);
                     Console.WriteLine("SILENT_INSTALL_OK");
                     return 0;
                 }
@@ -63,6 +66,7 @@ namespace RehberNabizSetup
     {
         private readonly TextBox _txtDir;
         private readonly Button _btnBrowse;
+        private readonly CheckBox _chkOllama;
         private readonly CheckBox _chkShortcut;
         private readonly CheckBox _chkLaunch;
         private readonly ProgressBar _progress;
@@ -74,7 +78,7 @@ namespace RehberNabizSetup
         public SetupForm(string initialDir)
         {
             Text = "RehberNabız (SKET-AI) — Otomatik Kurulum Sihirbazı (TÜBİTAK 2204-A)";
-            Size = new Size(660, 520);
+            Size = new Size(660, 548);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -110,7 +114,7 @@ namespace RehberNabizSetup
 
             var lblInfo = new Label
             {
-                Text = "Bu sihirbaz gerekli Python 3.12 ortamını, tüm yapay zeka/ses kütüphanelerini (FastAPI, librosa, scikit-learn) otomatik indirip kurar ve uygulamayı tarayıcınızda başlatır.",
+                Text = "Bu sihirbaz Python 3.12 ortamını, yapay zeka/ses kütüphanelerini ve isteğe bağlı yerel Ollama AI motorunu (qwen2.5:1.5b, %100 çevrimdışı yerel ağ) otomatik indirip kurar.",
                 Location = new Point(20, 98),
                 Size = new Size(605, 38),
                 ForeColor = Color.FromArgb(45, 58, 66)
@@ -157,28 +161,37 @@ namespace RehberNabizSetup
             };
             Controls.Add(_btnBrowse);
 
+            _chkOllama = new CheckBox
+            {
+                Text = "Yerel Ollama AI motorunu ve hafif Türkçe modeli (qwen2.5:1.5b, ~1 GB) otomatik kur",
+                Checked = true,
+                AutoSize = true,
+                Location = new Point(20, 200)
+            };
+            Controls.Add(_chkOllama);
+
             _chkShortcut = new CheckBox
             {
                 Text = "Masaüstüne 'RehberNabız' kısayolu oluştur",
                 Checked = true,
                 AutoSize = true,
-                Location = new Point(20, 202)
+                Location = new Point(20, 224)
             };
             Controls.Add(_chkShortcut);
 
             _chkLaunch = new CheckBox
             {
-                Text = "Kurulum tamamlandığında uygulamayı ve tarayıcıyı otomatik başlat",
+                Text = "Kurulum tamamlandığında uygulamayı (yerel ağda) ve tarayıcıyı otomatik başlat",
                 Checked = true,
                 AutoSize = true,
-                Location = new Point(20, 226)
+                Location = new Point(20, 248)
             };
             Controls.Add(_chkLaunch);
 
             _lblStatus = new Label
             {
                 Text = "Kuruluma hazır. Başlamak için 'Kurulumu Başlat' butonuna tıklayın.",
-                Location = new Point(20, 258),
+                Location = new Point(20, 280),
                 Size = new Size(605, 20),
                 ForeColor = Color.FromArgb(24, 92, 82),
                 Font = new Font("Segoe UI", 9.2f, FontStyle.Bold)
@@ -187,7 +200,7 @@ namespace RehberNabizSetup
 
             _progress = new ProgressBar
             {
-                Location = new Point(20, 282),
+                Location = new Point(20, 304),
                 Size = new Size(605, 22),
                 Minimum = 0,
                 Maximum = 100
@@ -196,8 +209,8 @@ namespace RehberNabizSetup
 
             _txtLog = new TextBox
             {
-                Location = new Point(20, 314),
-                Size = new Size(605, 112),
+                Location = new Point(20, 336),
+                Size = new Size(605, 114),
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
@@ -210,7 +223,7 @@ namespace RehberNabizSetup
             _btnInstall = new Button
             {
                 Text = "Kurulumu Başlat",
-                Location = new Point(375, 438),
+                Location = new Point(375, 462),
                 Size = new Size(145, 34),
                 BackColor = Color.FromArgb(24, 92, 82),
                 ForeColor = Color.White,
@@ -224,7 +237,7 @@ namespace RehberNabizSetup
             _btnClose = new Button
             {
                 Text = "Kapat",
-                Location = new Point(530, 438),
+                Location = new Point(530, 462),
                 Size = new Size(95, 34),
                 BackColor = Color.White,
                 FlatStyle = FlatStyle.System
@@ -266,10 +279,12 @@ namespace RehberNabizSetup
             _btnInstall.Enabled = false;
             _btnBrowse.Enabled = false;
             _txtDir.Enabled = false;
+            _chkOllama.Enabled = false;
             _chkShortcut.Enabled = false;
             _chkLaunch.Enabled = false;
             _txtLog.Clear();
 
+            bool installOllama = _chkOllama.Checked;
             bool shortcut = _chkShortcut.Checked;
             bool launch = _chkLaunch.Checked;
 
@@ -278,7 +293,7 @@ namespace RehberNabizSetup
                 await Task.Run(() =>
                 {
                     var engine = new InstallerEngine(AppendLog, SetProgress);
-                    engine.RunFullInstall(targetDir, shortcut, launch);
+                    engine.RunFullInstall(targetDir, shortcut, launch, installOllama);
                 });
 
                 SetProgress(100);
@@ -306,6 +321,8 @@ namespace RehberNabizSetup
         private readonly Action<int> _progress;
         private const string ResourceName = "RehberNabizPayload.zip";
         private const string UvDownloadUrl = "https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip";
+        private const string OllamaSetupUrl = "https://ollama.com/download/OllamaSetup.exe";
+        private const string DefaultOllamaModel = "qwen2.5:1.5b";
 
         public InstallerEngine(Action<string> log, Action<int> progress)
         {
@@ -313,20 +330,20 @@ namespace RehberNabizSetup
             _progress = progress;
         }
 
-        public void RunFullInstall(string targetDir, bool createShortcut, bool launchAfter)
+        public void RunFullInstall(string targetDir, bool createShortcut, bool launchAfter, bool installOllama = true)
         {
             Directory.CreateDirectory(targetDir);
             _progress(8);
-            _log("[1/6] Proje dosyaları çıkarılıyor: " + targetDir);
+            _log("[1/7] Proje dosyaları çıkarılıyor: " + targetDir);
             ExtractEmbeddedPayload(targetDir);
 
-            _progress(22);
-            _log("[2/6] Paket yöneticisi (uv) kontrol ediliyor...");
+            _progress(18);
+            _log("[2/7] Paket yöneticisi (uv) kontrol ediliyor...");
             string uvPath = EnsureUv(targetDir);
             _log("      uv hazır: " + uvPath);
 
-            _progress(40);
-            _log("[3/6] Python 3.12 sanal ortamı (.venv) oluşturuluyor (gerekirse Python otomatik indirilir)...");
+            _progress(32);
+            _log("[3/7] Python 3.12 sanal ortamı (.venv) oluşturuluyor (gerekirse Python otomatik indirilir)...");
             string venvDir = Path.Combine(targetDir, ".venv");
             RunProcess(uvPath, "venv --python 3.12 --allow-existing \"" + venvDir + "\"", targetDir);
 
@@ -334,20 +351,38 @@ namespace RehberNabizSetup
             if (!File.Exists(venvPython))
                 throw new InvalidOperationException("Sanal ortam Python çalıştırılabilir dosyası bulunamadı: " + venvPython);
 
-            _progress(58);
-            _log("[4/6] Gerekli yapay zeka, ses ve web kütüphaneleri indiriliyor (FastAPI, librosa, scikit-learn)...");
+            _progress(48);
+            _log("[4/7] Gerekli yapay zeka, ses ve web kütüphaneleri indiriliyor (FastAPI, librosa, scikit-learn)...");
             string reqPath = Path.Combine(targetDir, "requirements.txt");
             RunProcess(uvPath, "pip install --python \"" + venvPython + "\" -r \"" + reqPath + "\"", targetDir);
 
-            _progress(82);
-            _log("[5/6] Yerel çok modlu analiz paketi ve sıfır-PII demo veritabanı hazırlanıyor...");
+            _progress(64);
+            _log("[5/7] Yerel çok modlu analiz paketi ve sıfır-PII demo veritabanı hazırlanıyor...");
             RunProcess(
                 venvPython,
                 "-c \"from ml.analyzer import MultimodalAnxietyAnalyzer; from backend.database import init_db, DB_PATH; a=MultimodalAnxietyAnalyzer(auto_train=True); init_db(DB_PATH); print('MODEL_READY')\"",
                 targetDir);
 
+            if (installOllama)
+            {
+                _progress(74);
+                _log("[6/7] Yerel Ollama AI motoru ve " + DefaultOllamaModel + " modeli hazırlanıyor (çevrimdışı yerel ağ)...");
+                try
+                {
+                    SetupOllamaAndModel(targetDir);
+                }
+                catch (Exception ex)
+                {
+                    _log("      UYARI: Ollama kurulumu atlandı (" + ex.Message + "). Uygulama yerel ML motoruyla sorunsuz çalışacaktır.");
+                }
+            }
+            else
+            {
+                _log("[6/7] Ollama kurulumu kullanıcı tercihiyle atlandı (yerel ML motoru kullanılacak).");
+            }
+
             _progress(92);
-            _log("[6/6] Başlatıcı betik ve kısayollar oluşturuluyor...");
+            _log("[7/7] Yerel ağ başlatıcı betiği ve kısayollar oluşturuluyor...");
             string launcherBat = CreateSmartLauncher(targetDir);
             if (createShortcut)
             {
@@ -360,13 +395,84 @@ namespace RehberNabizSetup
 
             if (launchAfter)
             {
-                _log("Uygulama ve tarayıcı başlatılıyor (http://127.0.0.1:8000)...");
+                _log("Uygulama (yerel ağ + tarayıcı) başlatılıyor: http://127.0.0.1:8000 ...");
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = launcherBat,
                     WorkingDirectory = targetDir,
                     UseShellExecute = true
                 });
+            }
+        }
+
+        private void SetupOllamaAndModel(string targetDir)
+        {
+            string ollamaExe = FindOllamaExe();
+            if (string.IsNullOrEmpty(ollamaExe))
+            {
+                _log("      Ollama bulunamadı; resmi Windows kurulumu indiriliyor...");
+                string toolsDir = Path.Combine(targetDir, "tools");
+                Directory.CreateDirectory(toolsDir);
+                string setupPath = Path.Combine(toolsDir, "OllamaSetup.exe");
+                using (var wc = new WebClient())
+                {
+                    wc.Headers.Add("User-Agent", "RehberNabiz-Setup/1.1");
+                    wc.DownloadFile(OllamaSetupUrl, setupPath);
+                }
+                _log("      Ollama sessiz kuruluyor...");
+                RunProcess(setupPath, "/VERYSILENT /NORESTART", targetDir);
+                try { File.Delete(setupPath); } catch { }
+                ollamaExe = FindOllamaExe();
+            }
+
+            if (string.IsNullOrEmpty(ollamaExe))
+                throw new InvalidOperationException("ollama.exe kurulum sonrası bulunamadı.");
+
+            _log("      Ollama hazır: " + ollamaExe);
+            if (!IsOllamaRunning())
+            {
+                _log("      Yerel Ollama servisi arka planda başlatılıyor...");
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = ollamaExe,
+                    Arguments = "serve",
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                });
+                for (int i = 0; i < 15; i++)
+                {
+                    System.Threading.Thread.Sleep(700);
+                    if (IsOllamaRunning()) break;
+                }
+            }
+
+            _log("      Yerel Türkçe model indiriliyor: " + DefaultOllamaModel + " (~1 GB, tek seferlik)...");
+            RunProcess(ollamaExe, "pull " + DefaultOllamaModel, targetDir);
+            _log("      Ollama modeli hazır: " + DefaultOllamaModel);
+        }
+
+        private static string FindOllamaExe()
+        {
+            string localOllama = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Programs", "Ollama", "ollama.exe");
+            if (File.Exists(localOllama))
+                return localOllama;
+            return FindInPath("ollama.exe");
+        }
+
+        private static bool IsOllamaRunning()
+        {
+            try
+            {
+                var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:11434/api/tags");
+                req.Timeout = 1200;
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                    return resp.StatusCode == HttpStatusCode.OK;
+            }
+            catch
+            {
+                return false;
             }
         }
 
@@ -504,12 +610,15 @@ namespace RehberNabizSetup
                 "chcp 65001 >nul\r\n" +
                 "cd /d \"%~dp0\"\r\n" +
                 "echo ============================================================\r\n" +
-                "echo   RehberNabiz (SKET-AI) - TUBITAK 2204-A Destek Sistemi\r\n" +
-                "echo   Web Arayuzu: http://127.0.0.1:8000\r\n" +
-                "echo   Kapatmak icin bu pencereyi kapatabilirsiniz.\r\n" +
+                "echo   RehberNabiz (SKET-AI) - %100 Yerel Ag & Ollama Surumu\r\n" +
+                "echo   Bu PC: http://127.0.0.1:8000\r\n" +
+                "echo   Okul Yerel Agi (LAN): http://[BU-PC-IP]:8000\r\n" +
                 "echo ============================================================\r\n" +
+                "if exist \"%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe\" (\r\n" +
+                "    powershell -NoProfile -Command \"try { Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 1 | Out-Null } catch { Start-Process '%LOCALAPPDATA%\\Programs\\Ollama\\ollama.exe' -ArgumentList 'serve' -WindowStyle Hidden }\"\r\n" +
+                ")\r\n" +
                 "start \"\" cmd /c \"timeout /t 2 /nobreak >nul && start http://127.0.0.1:8000\"\r\n" +
-                "\".venv\\Scripts\\uvicorn.exe\" backend.main:app --host 127.0.0.1 --port 8000\r\n" +
+                "\".venv\\Scripts\\uvicorn.exe\" backend.main:app --host 0.0.0.0 --port 8000\r\n" +
                 "pause\r\n";
             File.WriteAllText(batPath, content, new UTF8Encoding(false));
             return batPath;
