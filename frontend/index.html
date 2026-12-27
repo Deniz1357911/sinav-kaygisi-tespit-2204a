@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RehberNabız — Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi (TÜBİTAK 2204-A)</title>
+  <title>RehberNabız — Ortaokul (LGS) Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi (TÜBİTAK 2204-A)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
         <div class="brand-mark" aria-hidden="true">RN</div>
         <div>
           <div class="brand-title">RehberNabız <span class="badge-subtle">TÜBİTAK 2204-A</span></div>
-          <div class="brand-sub">Sınav Kaygısı Erken Tespit &amp; KVKK Uyumlu Rehberlik Karar Destek Sistemi</div>
+          <div class="brand-sub">Ortaokul Öğrencileri (LGS Hazırlık) İçin KVKK Uyumlu Sınav Kaygısı Erken Tespit &amp; Rehberlik Sistemi</div>
         </div>
       </div>
 
@@ -51,7 +51,7 @@
           <div class="card-header">
             <div>
               <h1 class="page-h1">Anonim Günlük &amp; Kısa Ses Paylaşımı</h1>
-              <p class="muted">Bugün sınav hazırlığın nasıl hissettirdi? İster birkaç cümle yaz, ister 10–20 saniyelik ses kaydı ekle.</p>
+              <p class="muted">Bugün LGS ve ders hazırlığın nasıl hissettirdi? İster birkaç cümle yaz, ister 10–20 saniyelik ses kaydı ekle.</p>
             </div>
           </div>
 
@@ -60,15 +60,15 @@
               <div class="field">
                 <label for="student-grade">Sınıf Düzeyi</label>
                 <select id="student-grade">
-                  <option value="12" selected>12. Sınıf (YKS)</option>
-                  <option value="11">11. Sınıf</option>
-                  <option value="10">10. Sınıf</option>
-                  <option value="9">9. Sınıf</option>
+                  <option value="8" selected>8. Sınıf (LGS)</option>
+                  <option value="7">7. Sınıf (LGS Hazırlık)</option>
+                  <option value="6">6. Sınıf</option>
+                  <option value="5">5. Sınıf</option>
                 </select>
               </div>
               <div class="field grow">
                 <label for="student-anon-id">Anonim Öğrenci Kodu</label>
-                <input id="student-anon-id" type="text" class="mono" value="OGR-12-DEMO01" placeholder="OGR-12-XXXXXX" />
+                <input id="student-anon-id" type="text" class="mono" value="OGR-8-DEMO01" placeholder="OGR-8-XXXXXX" />
               </div>
               <div class="field align-end">
                 <button id="btn-gen-code" class="btn btn-secondary" type="button">Yeni Kod Üret</button>
@@ -89,7 +89,7 @@
 
           <div class="field">
             <label for="student-text">Günlük Metin (Opsiyonel — sesle birlikte veya tek başına)</label>
-            <textarea id="student-text" rows="5" placeholder="Örnek: Son denemede netlerim düştü, sınav yaklaştıkça kalbim çok hızlı atıyor ve gece uyuyamıyorum..."></textarea>
+            <textarea id="student-text" rows="5" placeholder="Örnek: Son LGS denemesinde netlerim düştü, yeni nesil soruları görünce kalbim çok hızlı atıyor ve gece uyuyamıyorum..."></textarea>
           </div>
 
           <div class="voice-panel">
@@ -215,15 +215,15 @@
         <div class="card-header-inline">
           <div>
             <strong>Sınıf Düzeyine Göre Ortalama Kaygı Önceliği</strong>
-            <span class="muted small"> — YKS/TYT baskısının 11. ve 12. sınıflardaki yoğunluğu</span>
+            <span class="muted small"> — LGS hazırlık baskısının 7. ve 8. sınıflardaki yoğunluğu</span>
           </div>
           <div class="filter-controls">
             <select id="filter-grade" aria-label="Sınıf Filtresi">
               <option value="ALL">Tüm Sınıflar</option>
-              <option value="12">12. Sınıf</option>
-              <option value="11">11. Sınıf</option>
-              <option value="10">10. Sınıf</option>
-              <option value="9">9. Sınıf</option>
+              <option value="8">8. Sınıf (LGS)</option>
+              <option value="7">7. Sınıf</option>
+              <option value="6">6. Sınıf</option>
+              <option value="5">5. Sınıf</option>
             </select>
             <select id="filter-tier" aria-label="Öncelik Filtresi">
               <option value="ALL">Tüm Öncelikler</option>
@@ -360,7 +360,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>RehberNabız (SKET-AI) — TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması Prototipi</span>
+      <span>RehberNabız (SKET-AI) — Ortaokul (LGS Hazırlık) Sınav Kaygısı Erken Tespit Prototipi | TÜBİTAK 2204-A</span>
       <span>KVKK 6698 • Sıfır Ham Ses Depolama • Karar Destek Sistemi (Tıbbi Tanı Değildir)</span>
     </div>
   </footer>

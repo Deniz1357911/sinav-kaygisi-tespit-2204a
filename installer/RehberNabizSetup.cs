@@ -98,7 +98,7 @@ namespace RehberNabizSetup
             };
             var lblSub = new Label
             {
-                Text = "Lise Öğrencilerinde Sınav Kaygısı Erken Tespit & KVKK Uyumlu Rehberlik Destek Sistemi",
+                Text = "Ortaokul Öğrencilerinde (LGS Hazırlık) Sınav Kaygısı Erken Tespit & KVKK Uyumlu Rehberlik Sistemi",
                 ForeColor = Color.FromArgb(215, 236, 230),
                 Font = new Font("Segoe UI", 9.2f),
                 AutoSize = true,

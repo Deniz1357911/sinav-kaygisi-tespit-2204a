@@ -29,7 +29,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
             """
             CREATE TABLE IF NOT EXISTS students (
                 anon_id TEXT PRIMARY KEY,
-                grade_level TEXT NOT NULL DEFAULT '12',
+                grade_level TEXT NOT NULL DEFAULT '8',
                 consent_given INTEGER NOT NULL DEFAULT 1,
                 parent_consent_confirmed INTEGER NOT NULL DEFAULT 1,
                 counselor_status TEXT NOT NULL DEFAULT 'Bekliyor',
@@ -76,7 +76,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
 
 def ensure_student(
     anon_id: str,
-    grade_level: str = "12",
+    grade_level: str = "8",
     consent_given: bool = True,
     parent_consent_confirmed: bool = True,
     db_path: Path = DB_PATH,

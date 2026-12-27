@@ -61,10 +61,10 @@ _PII_PATTERNS: List[Tuple[str, re.Pattern, str]] = [
 ]
 
 
-def generate_anonymous_code(grade_level: str = "12", school_seed: str | None = None) -> str:
+def generate_anonymous_code(grade_level: str = "8", school_seed: str | None = None) -> str:
     """
     Öğrenciye kimlik bilgisinden tamamen bağımsız, kriptografik olarak rastgele
-    bir anonim kod üretir (ör. OGR-12-7F3A9B).
+    bir anonim kod üretir (ör. OGR-8-7F3A9B).
     Gerçek eşleştirme yalnızca rehberlik servisinin çevrimdışı defterinde tutulur.
     """
     raw = f"{school_seed or secrets.token_hex(16)}:{secrets.token_hex(16)}"
@@ -73,11 +73,11 @@ def generate_anonymous_code(grade_level: str = "12", school_seed: str | None = N
         raw.encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()[:6].upper()
-    clean_grade = re.sub(r"[^0-9A-Za-z]", "", str(grade_level))[:3] or "12"
+    clean_grade = re.sub(r"[^0-9A-Za-z]", "", str(grade_level))[:3] or "8"
     return f"OGR-{clean_grade}-{digest}"
 
 
-def pseudonymize_identifier(raw_identifier: str, grade_level: str = "12") -> str:
+def pseudonymize_identifier(raw_identifier: str, grade_level: str = "8") -> str:
     """
     Deterministik tek-yönlü tuzlanmış HMAC-SHA256 psödonimizasyon.
     Ham kimlik bilgisi asla veritabanına yazılmaz; yalnızca tek yönlü özet kod kullanılır.
@@ -88,7 +88,7 @@ def pseudonymize_identifier(raw_identifier: str, grade_level: str = "12") -> str
         normalized,
         hashlib.sha256,
     ).hexdigest()[:6].upper()
-    clean_grade = re.sub(r"[^0-9A-Za-z]", "", str(grade_level))[:3] or "12"
+    clean_grade = re.sub(r"[^0-9A-Za-z]", "", str(grade_level))[:3] or "8"
     return f"OGR-{clean_grade}-{digest}"
 
 
@@ -150,7 +150,7 @@ def build_kvkk_compliance_report() -> Dict[str, object]:
                 "id": "explicit_consent",
                 "title": "Açık Rıza, Aydınlatma Metni ve Veli Onamı",
                 "status": "ACTIVE",
-                "detail": "18 yaş altı öğrenciler için veli bilgilendirilmiş onamı ve öğrenci açık rıza onayı olmadan veri girişi engellenir.",
+                "detail": "Ortaokul (10–14 yaş) 18 yaş altı öğrenciler için veli bilgilendirilmiş onamı ve öğrenci açık rıza onayı olmadan veri girişi engellenir.",
             },
             {
                 "id": "retention_limit",

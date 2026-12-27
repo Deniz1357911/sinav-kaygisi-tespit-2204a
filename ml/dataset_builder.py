@@ -1,16 +1,17 @@
 """
-Psikometrik Temelli Türkçe Lise Sınav Kaygısı Veri Seti Oluşturucu (v2 — Sıfır Şablon Sızıntılı)
+Psikometrik Temelli Türkçe Ortaokul (LGS Hazırlık) Sınav Kaygısı Veri Seti Oluşturucu (v2-LGS — Sıfır Şablon Sızıntılı)
 (Westside Sınav Kaygısı Ölçeği - Totan & Yavuz 2009; Spielberger TAI & Cassady-Johnson CTAS)
 
 Bilimsel Tasarım İlkeleri:
-1. Tam Ayrık (Disjoint) Eğitim / Doğrulama / Test Havuzları:
+1. Hedef Kitle: Ortaokul 5, 6, 7 ve özellikle 8. sınıf (LGS — Liselere Geçiş Sistemi hazırlık) öğrencileri.
+2. Tam Ayrık (Disjoint) Eğitim / Doğrulama / Test Havuzları:
    Test setindeki HİÇBİR açılış, gövde veya kapanış ifadesi eğitim setinde yer almaz!
    (Sıfır şablon sızıntısı — TF-IDF'in ezberlemesini engeller, gerçek genelleme ölçülür.)
-2. Türkçe Bağlamsal Zor Vakalar (Contextual Hard Cases):
-   - Olumsuzlama / zıtlık içeren düşük riskli ifadeler ("Eskiden kalbim çarpardı ama artık hiç panik yapmıyorum")
-   - Örtük metafor içeren yüksek riskli ifadeler ("Göğsümde taş varmış gibi, defteri açınca boşluğa düşüyorum")
+3. Türkçe Bağlamsal Zor Vakalar (Contextual Hard Cases):
+   - Olumsuzlama / zıtlık içeren düşük riskli ifadeler ("Eskiden LGS denemesi öncesi kalbim çok çarpardı ama artık hiç panik yapmıyorum")
+   - Örtük metafor içeren yüksek riskli ifadeler ("Göğsümde taş varmış gibi, test kitabını açınca boşluğa düşüyorum")
    - Sosyal beğenirlik / bastırılmış metin + yüksek stresli ses (Çok modlu füzyonun gerekliliğini kanıtlar!)
-3. 1.800 örnek (600 Düşük, 600 Orta, 600 Yüksek) + 23 boyutlu akustik öznitelik vektörü.
+4. 1.800 örnek (600 Düşük, 600 Orta, 600 Yüksek) + 23 boyutlu akustik öznitelik vektörü.
 """
 
 from __future__ import annotations
@@ -25,31 +26,30 @@ from ml.audio_features import ACOUSTIC_FEATURE_NAMES
 RISK_LABELS = {0: "Düşük", 1: "Orta", 2: "Yüksek"}
 
 # =====================================================================
-# AYRIK HAVUZLAR: Her sınıfın Train (0..8), Val (9..10), Test (11..14)
-# cümle bileşenleri %100 birbirinden bağımsızdır!
+# AYRIK HAVUZLAR (ORTAOKUL / LGS): Train, Val ve Test bileşenleri %100 ayrık!
 # =====================================================================
 
 LOW_OPENERS_TRAIN = [
-    "Bugün TYT matematik denemesi çözdüm",
-    "Bu hafta çalışma programıma sadık kalabildim",
-    "Yarınki fizik yazılısına düzenli tekrar yaptım",
-    "AYT edebiyat konularında eksiklerimi kapattım",
-    "Deneme sınavı beklediğimden iyi geçti",
-    "Sınav yaklaşıyor ama planlı gidince rahatlıyorum",
-    "Bugün kütüphanede arkadaşlarla verimli çalıştık",
-    "Kimya testlerinde hızım giderek artıyor",
-    "Matematikte takıldığım soruları hocama sordum",
-    "Eskiden sınav öncesi kalbim çok çarpardı ve panik yapardım ama artık kontrol bende",
-    "Arkadaşlarım çok korkuyor ama ben hiç telaşlanmıyorum, sakinim",
+    "Bugün LGS matematik yeni nesil denemesi çözdüm",
+    "Bu hafta LGS çalışma programıma sadık kalabildim",
+    "Yarınki fen bilimleri yazılısına düzenli tekrar yaptım",
+    "Türkçe paragraf ve sözel mantık konularında eksiklerimi kapattım",
+    "Okuldaki LGS deneme sınavı beklediğimden iyi geçti",
+    "LGS yaklaşıyor ama planlı gidince rahatlıyorum",
+    "Bugün okul kütüphanesinde arkadaşlarla verimli test çözdük",
+    "Fen bilimleri deney ve grafik sorularında hızım giderek artıyor",
+    "Matematikte takıldığım yeni nesil soruları öğretmenime sordum",
+    "Eskiden LGS denemesi öncesi kalbim çok çarpardı ve panik yapardım ama artık kontrol bende",
+    "Sınıftaki arkadaşlarım çok korkuyor ama ben hiç telaşlanmıyorum, sakinim",
 ]
 LOW_BODIES_TRAIN = [
     "yanlışlarımı analiz edince nerede hata yaptığımı net gördüm.",
-    "kendime güvendiğimde soruları çok daha sakin okuyabiliyorum.",
+    "kendime güvendiğimde yeni nesil soruları çok daha sakin okuyabiliyorum.",
     "stres yapmadan adım adım ilerlemek bana iyi geliyor.",
     "birkaç zor soru çıktı ama moralimi bozmadan diğerlerine geçtim.",
     "ailem de bana baskı yapmıyor, sadece destek oluyorlar.",
-    "kaygılı değilim, sadece biraz daha fazla pratik yapmam gerekiyor.",
-    "korktuğum kadar zor değilmiş, düzenli çalışınca oturuyor.",
+    "kaygılı değilim, sadece biraz daha fazla soru pratiği yapmam gerekiyor.",
+    "korktuğum kadar zor değilmiş, düzenli tekrar yapınca konular oturuyor.",
     "yorgunluktan başım biraz ağrıdı ama kaygıdan değil, uykumu alınca geçer.",
     "heyecanlanıyorum ama bu heyecan beni motive ediyor, kilitlemiyor.",
 ]
@@ -57,19 +57,19 @@ LOW_CLOSERS_TRAIN = [
     "Yarın da aynı tempoda devam edeceğim.",
     "Akşam biraz yürüyüş yapıp dinlenmeyi planlıyorum.",
     "Genel olarak ruh halim gayet dengeli.",
-    "Kendimi bu sürece hazır hissediyorum.",
-    "Böyle giderse hedefime ulaşabileceğime inanıyorum.",
+    "Kendimi LGS sürecine hazır hissediyorum.",
+    "Böyle giderse hedeflediğim liseye ulaşabileceğime inanıyorum.",
     "Aşırı bir stres hissetmiyorum.",
 ]
 
 LOW_OPENERS_VAL = [
-    "Paragraf sorularında süremi daha iyi yönetiyorum",
-    "Biyoloji notlarımı özetleyip tekrar ettim",
+    "Türkçe paragraf sorularında süremi daha iyi yönetiyorum",
+    "İnkılap tarihi ve İngilizce notlarımı özetleyip tekrar ettim",
     "Geçen ay uyuyamıyordum ama bu hafta uyku düzenim tamamen düzeldi",
 ]
 LOW_BODIES_VAL = [
-    "zaman yönetimim iyileştiği için artık telaşlanmıyorum.",
-    "konuları bitirdikçe içim rahatlıyor, huzurlu hissediyorum.",
+    "zaman yönetimim iyileştiği için denemede artık telaşlanmıyorum.",
+    "üniteleri bitirdikçe içim rahatlıyor, huzurlu hissediyorum.",
     "hafif heyecanım oluyor fakat hiçbir zaman elim ayağım titremiyor.",
 ]
 LOW_CLOSERS_VAL = [
@@ -78,18 +78,18 @@ LOW_CLOSERS_VAL = [
 ]
 
 LOW_OPENERS_TEST = [
-    "Tarih ve coğrafya tekrarlarımı erkenden tamamladım",
-    "Bu sabahki geometri testinde zorlandım fakat hiç paniğe kapılmadım",
-    "Deneme sonuçlarım inişli çıkışlı olsa da moralimi bozmuyorum",
+    "İnkılap tarihi ve din kültürü tekrarlarımı erkenden tamamladım",
+    "Bu sabahki matematik sayısal mantık testinde zorlandım fakat hiç paniğe kapılmadım",
+    "LGS deneme sonuçlarım inişli çıkışlı olsa da moralimi bozmuyorum",
     "Sınav gecesi önceden çok terlerdim ama şimdi nefes egzersiziyle gayet dingin hissediyorum",
     "Ders çalışmaktan keyif aldığım sakin bir akşam geçirdim",
-    "Sınav stresi yaşayanlar oluyor ama bende ne çarpıntı ne uykusuzluk var, iyiyim",
+    "LGS stresi yaşayanlar oluyor ama bende ne çarpıntı ne uykusuzluk var, iyiyim",
 ]
 LOW_BODIES_TEST = [
-    "eksik başlıkları listeleyip sırayla çözmek zihnimi berraklaştırıyor.",
+    "eksik kazanımları listeleyip sırayla çözmek zihnimi berraklaştırıyor.",
     "hata yapınca kendimi suçlamak yerine çözüme odaklanmayı öğrendim.",
     "evde anlayışlı bir ortam olduğu için üzerimde baskı hissetmiyorum.",
-    "sınavı bir felaket gibi değil normal bir değerlendirme olarak görüyorum.",
+    "LGS'yi bir felaket gibi değil normal bir sınav olarak görüyorum.",
     "yorulduğumda kısa mola verince odağım hemen geri geliyor.",
 ]
 LOW_CLOSERS_TEST = [
@@ -100,24 +100,24 @@ LOW_CLOSERS_TEST = [
 
 # --- ORTA RİSK (Sınıf 1) ---
 MED_OPENERS_TRAIN = [
-    "Son iki haftadır deneme netlerim yerinde sayıyor",
-    "YKS yaklaştıkça kafamda sürekli ya yetiştiremezsem düşüncesi dönüyor",
-    "Bugün masanın başına oturdum ama odaklanmakta epey zorlandım",
-    "Sınav sabahları midemde hafif bir kasılma oluyor",
-    "Arkadaşlarımın netlerini duyunca kendimi geride kalmış hissediyorum",
-    "Matematik yazılısı yaklaşınca gerginliğim artmaya başladı",
+    "Son iki haftadır LGS deneme netlerim yerinde sayıyor",
+    "LGS yaklaştıkça kafamda sürekli ya yetiştiremezsem düşüncesi dönüyor",
+    "Bugün çalışma masasına oturdum ama odaklanmakta epey zorlandım",
+    "Deneme sınavı sabahları midemde hafif bir kasılma oluyor",
+    "Sınıftaki arkadaşlarımın netlerini duyunca kendimi geride kalmış hissediyorum",
+    "Matematik yeni nesil yazılısı yaklaşınca gerginliğim artmaya başladı",
     "Gece yatarken yarınki konuları düşünmekten hemen uyuyamıyorum",
-    "Ailem iyi niyetle soruyor ama sürekli sınav konuşulması beni geriyor",
-    "Deneme sınavında süre daralınca elim hafif terliyor ve acele ediyorum",
+    "Annemle babam iyi niyetle soruyor ama sürekli LGS konuşulması beni geriyor",
+    "Sayısal bölümde süre daralınca elim hafif terliyor ve acele ediyorum",
     "Çok kötü değilim ama son günlerde üzerimde garip bir huzursuzluk birikti",
     "Plan yaptım ama ne kadar uğraşsam da kafamdaki soru işaretleri susmuyor",
 ]
 MED_BODIES_TRAIN = [
     "bildiğim sorularda bile acaba yanlış mı işaretledim diye ikilemde kalıyorum.",
-    "ders çalışmayı erteledikçe suçluluk duygusu büyüyor.",
+    "test çözmeyi erteledikçe suçluluk duygusu büyüyor.",
     "kendimi toparlamaya çalışıyorum ama endişem tamamen geçmiyor.",
     "ara sıra kalbim hızlı atıyor, derin nefes alınca biraz yatışıyor.",
-    "başarısız olma ihtimali aklıma geldikçe motivasyonum kırılıyor.",
+    "istediğim liseyi kazanamama ihtimali aklıma geldikçe motivasyonum kırılıyor.",
     "ailemi hayal kırıklığına uğratmak istemiyorum, bu düşünce beni yoruyor.",
     "çalışma saatlerim arttı ama verimim düştü gibi geliyor.",
     "sınav anında zihnimin bulanmasından endişeleniyorum.",
@@ -127,15 +127,15 @@ MED_CLOSERS_TRAIN = [
     "Umarım bu gerginlik haftaya azalır.",
     "Biraz daha düzen kurabilirsem toparlarım diye düşünüyorum.",
     "Son zamanlarda eskisinden daha huzursuzum.",
-    "Bu durumun sınav performansımı etkilemesinden korkuyorum.",
+    "Bu durumun LGS performansımı etkilemesinden korkuyorum.",
     "Biraz destek alsam fena olmayacak gibi.",
     "Akşamları kafam çok dolu oluyor.",
 ]
 
 MED_OPENERS_VAL = [
-    "TYT süre yönetiminde panik yapmaya başladım",
-    "Test çözerken aklım sürekli puan hesaplamaya kayıyor",
-    "Öğretmenler beklentisini söyledikçe üzerimde hafif bir baskı hissediyorum",
+    "LGS sayısal bölüm süre yönetiminde panik yapmaya başladım",
+    "Test çözerken aklım sürekli yüzdelik dilim hesaplamaya kayıyor",
+    "Öğretmenler fen lisesi beklentisini söyledikçe üzerimde hafif bir baskı hissediyorum",
 ]
 MED_BODIES_VAL = [
     "deneme öncesi gerginlik yüzünden ilk on dakikada konsantre olamıyorum.",
@@ -144,21 +144,21 @@ MED_BODIES_VAL = [
 ]
 MED_CLOSERS_VAL = [
     "Stresimi yönetmekte zorlanmaya başladım.",
-    "Haftaya deneme var ve şimdiden gerildim.",
+    "Haftaya LGS denemesi var ve şimdiden gerildim.",
 ]
 
 MED_OPENERS_TEST = [
     "Haftalık tekrarlarımı yapıyorum fakat içimdeki tedirginlik tam dinmiyor",
-    "Sınav tarihi yaklaştıkça dikkatim çabuk dağılmaya başladı",
+    "LGS tarihi yaklaştıkça dikkatim çabuk dağılmaya başladı",
     "Deneme kitapçığını açınca ilk birkaç dakika kalbim biraz hızlanıyor",
-    "Evdekiler puan sordukça geriliyorum ve konuyu değiştirmek istiyorum",
+    "Evdekiler puan ve yüzdelik dilim sordukça geriliyorum ve konuyu değiştirmek istiyorum",
     "Çözdüğüm testlerde eskisi kadar emin olamıyorum, sürekli şıkları değiştiriyorum",
     "İdare ediyorum diyorum ama akşam olunca omuzlarımda ciddi bir kasılma hissediyorum",
 ]
 MED_BODIES_TEST = [
-    "ya beklediğim sıralamayı tutturamazsam fikri ara ara aklımı kurcalıyor.",
+    "ya beklediğim yüzdelik dilimi tutturamazsam fikri ara ara aklımı kurcalıyor.",
     "masada uzun süre oturuyorum ama sayfalara dalıp gidiyorum.",
-    "arkadaş çevremdeki rekabet havası beni gereğinden fazla yoruyor.",
+    "sınıftaki rekabet havası beni gereğinden fazla yoruyor.",
     "geceleri uykuya dalmam yarım saati geçiyor, zihnim susmuyor.",
     "bazı günler iyiyim ama deneme günü yaklaşınca midem ekşiyor.",
 ]
@@ -170,22 +170,22 @@ MED_CLOSERS_TEST = [
 
 # --- YÜKSEK RİSK (Sınıf 2) ---
 HIGH_OPENERS_TRAIN = [
-    "Artık sınav kelimesini duyduğum anda kalbim göğsümden çıkacak gibi çarpıyor",
+    "Artık LGS kelimesini duyduğum anda kalbim göğsümden çıkacak gibi çarpıyor",
     "Son bir haftadır neredeyse hiç uyuyamıyorum, gece terleyerek uyanıyorum",
-    "Deneme sınavında kağıda baktığımda zihnim tamamen boşaldı, tek kelime bile okuyamadım",
+    "Deneme sınavında kağıda baktığımda zihnim tamamen boşaldı, tek soru bile okuyamadım",
     "Nefesim daralıyor ve ellerim titrediği için kalemi bile düzgün tutamıyorum",
     "Hiçbir şey yapamayacağımı düşünüyorum, tamamen tükendim ve çaresiz hissediyorum",
     "Ailemin yüzüne bakamayacağım korkusuyla her gün ağlama krizine giriyorum",
-    "Ders kitabını açtığım anda midem bulanıyor, başım dönüyor ve odayı terk etmek istiyorum",
-    "Ne kadar çalışsam da kesin başarısız olacağım, her şey boşa gidiyor",
+    "Test kitabını açtığım anda midem bulanıyor, başım dönüyor ve odayı terk etmek istiyorum",
+    "Ne kadar çalışsam da LGS'de kesin başarısız olacağım, her şey boşa gidiyor",
     "Sınav yaklaştıkça göğsümde şiddetli bir sıkışma ve panik hissi yaşıyorum",
-    "Artık deneme sınavlarına bile girmek istemiyorum, okuldan kaçmak geliyor içimden",
+    "Artık okuldaki deneme sınavlarına bile girmek istemiyorum, okuldan kaçmak geliyor içimden",
     "Kimseye belli etmemeye çalışıyorum ama içten içe tamamen çöktüm, hiçbir şeye gücüm kalmadı",
 ]
 HIGH_BODIES_TRAIN = [
     "panik atak geçiriyormuş gibi nefes alamıyorum ve kontrolümü tamamen kaybediyorum.",
-    "sınavı kazanamazsam hayatımın mahvolacağını hissediyorum, aklımdan çıkmıyor.",
-    "masaya her oturduğumda ağlamaya başlıyorum, hiçbir soruya odaklanamıyorum.",
+    "iyi bir lise kazanamazsam hayatımın mahvolacağını hissediyorum, aklımdan çıkmıyor.",
+    "masaya her oturduğumda ağlamaya başlıyorum, hiçbir yeni nesil soruya odaklanamıyorum.",
     "ailem sürekli komşunun çocuğuyla kıyaslıyor, evde nefes alacak alanım kalmadı.",
     "sınav anında donup kalıyorum, baş dönmesi ve soğuk terleme yüzünden kağıdı boş veriyorum.",
     "uykusuzluktan ve stresten vücudum iflas etti, artık ders çalışmaktan tamamen koptum.",
@@ -194,7 +194,7 @@ HIGH_BODIES_TRAIN = [
     "geleceğimin tamamen karanlık olduğunu düşünüyorum, hiçbir umudum kalmadı.",
 ]
 HIGH_CLOSERS_TRAIN = [
-    "Böyle devam ederse sınava bile giremeyeceğim.",
+    "Böyle devam ederse LGS'ye bile giremeyeceğim.",
     "Gerçekten çok kötüyüm, ne yapacağımı bilmiyorum.",
     "Bu korku her gün daha da büyüyor.",
     "Kendimi tamamen köşeye sıkışmış hissediyorum.",
@@ -203,7 +203,7 @@ HIGH_CLOSERS_TRAIN = [
 ]
 
 HIGH_OPENERS_VAL = [
-    "Geceleri kabus görüyorum, sabah okula gelirken boğazım düğümleniyor",
+    "Geceleri kabus görüyorum, sabah ortaokula gelirken boğazım düğümleniyor",
     "Soruları okurken satırlar birbirine karışıyor, bildiğim her şeyi anında unutuyorum",
     "Günlerdir yemek yiyemiyorum, sürekli titreme ve yoğun korku içindeyim",
 ]
@@ -221,7 +221,7 @@ HIGH_OPENERS_TEST = [
     "Sabahları uyandığımda göğsümde ağır bir taş varmış gibi nefes almakta zorlanıyorum",
     "Sınav kağıdını elime alınca harfler bulanıklaşıyor, beynim kilitleniyor",
     "Gece sabaha kadar gözümü kırpmadım, yatakta soğuk soğuk terledim",
-    "Evdeki ağır beklenti altında eziliyorum, odama kapanıp saatlerce ağlıyorum",
+    "Evdeki ağır fen lisesi beklentisi altında eziliyorum, odama kapanıp saatlerce ağlıyorum",
     "Çalışma masasına yaklaşınca bile bulantı ve şiddetli baş dönmesi başlıyor",
     "Herkese iyiyim diyorum ama sanki karanlık bir boşluğa düşüyorum ve elim kolum bağlı",
 ]
@@ -235,18 +235,18 @@ HIGH_BODIES_TEST = [
 HIGH_CLOSERS_TEST = [
     "Bu yükün altından tek başıma kalkacak halim kalmadı.",
     "Her sabah aynı dehşetle uyanmak beni bitirdi.",
-    "Sınav günü yaklaştıkça nefes bile alamaz hale geldim.",
+    "LGS günü yaklaştıkça nefes bile alamaz hale geldim.",
 ]
 
 # Sosyal beğenirlik / bastırılmış metinler (Yüksek/Orta kaygılı öğrenci metinde kendini gizler ama SESİ ele verir!)
 MASKED_TEXTS_HIGH = [
-    "Bugün de her zamanki gibi derslere baktım, sınav yaklaşıyor, aslında bir sorun yok gibi.",
+    "Bugün de her zamanki gibi derslere baktım, LGS yaklaşıyor, aslında bir sorun yok gibi.",
     "Denemeye girdim çıktım, herkes gibi biraz yorgunum ama idare ediyorum.",
     "Çalışmaya devam ediyorum, anlatacak çok bir şey yok, biraz uykusuzum sadece.",
 ]
 
 MASKED_TEXTS_MED = [
-    "Normal bir gündü, test çözdüm, sınav yaklaşınca herkes biraz geriliyor zaten.",
+    "Normal bir gündü, test çözdüm, LGS yaklaşınca herkes biraz geriliyor zaten.",
     "Bugün biraz dalgındım ama çok önemli bir şey değil, yarın bakarım.",
 ]
 
@@ -273,7 +273,7 @@ def _compute_subdimensions(text: str, label: int, rng: np.random.Generator) -> D
     t = text.lower()
     base = {0: 0.16, 1: 0.50, 2: 0.80}[label]
 
-    worry_kw = ["kafam", "düşünce", "unut", "zihnim", "başarısız", "korku", "yetiş", "boşaldı", "ikilem", "puan", "kilitlen"]
+    worry_kw = ["kafam", "düşünce", "unut", "zihnim", "başarısız", "korku", "yetiş", "boşaldı", "ikilem", "yüzdelik", "kilitlen"]
     somatic_kw = ["kalbim", "çarp", "uyuyam", "terl", "mide", "nefes", "titri", "başım", "göğsüm", "boğazım", "kabus", "bulantı"]
     avoid_kw = ["ertele", "odaklan", "tüken", "kaçmak", "koptum", "çaresiz", "motivasyon", "ağla", "umudum", "bitiremedim", "çöktüm"]
     social_kw = ["aile", "annem", "babam", "arkadaş", "kıyas", "beklenti", "komşu", "öğretmen", "baskı", "hayal kırıklığı", "evdeki"]
@@ -294,13 +294,13 @@ def _compute_subdimensions(text: str, label: int, rng: np.random.Generator) -> D
 def _sample_acoustic_vector(label: int, subdims: Dict[str, float], rng: np.random.Generator) -> Dict[str, float]:
     """
     Literatürdeki stres/kaygı akustik dağılımlarına (Kappen et al. 2022; Teferra et al. 2022)
-    uygun gerçekçi 23 boyutlu akustik vektör. Sınıflar arasında gerçekçi bireysel varyans/örtüşme bulunur.
+    uygun, ortaokul yaş grubu (10-14 yaş) ses perdesi varyansını yansıtan 23 boyutlu akustik vektör.
     """
-    speaker_f0_offset = rng.choice([-34.0, 30.0]) + rng.normal(0, 14.0)
+    speaker_f0_offset = rng.choice([-24.0, 26.0]) + rng.normal(0, 14.0)
     somatic_boost = (subdims["somatik_belirti"] - 0.5) * 0.40
 
     if label == 0:
-        pitch_mean = 160.0 + speaker_f0_offset + rng.normal(0, 16.0)
+        pitch_mean = 188.0 + speaker_f0_offset + rng.normal(0, 16.0)
         pitch_std = abs(19.0 + rng.normal(0, 7.5))
         pitch_range = abs(46.0 + rng.normal(0, 16.0))
         jitter = abs(0.022 + rng.normal(0, 0.010))
@@ -314,7 +314,7 @@ def _sample_acoustic_vector(label: int, subdims: Dict[str, float], rng: np.rando
         hnr = float(np.clip(13.0 + rng.normal(0, 3.1), 2.0, 24.0))
         mfcc_shift = 0.0
     elif label == 1:
-        pitch_mean = 180.0 + speaker_f0_offset + 10.0 * somatic_boost + rng.normal(0, 18.0)
+        pitch_mean = 208.0 + speaker_f0_offset + 10.0 * somatic_boost + rng.normal(0, 18.0)
         pitch_std = abs(29.0 + 7.0 * somatic_boost + rng.normal(0, 9.0))
         pitch_range = abs(68.0 + rng.normal(0, 20.0))
         jitter = abs(0.036 + 0.009 * somatic_boost + rng.normal(0, 0.012))
@@ -328,7 +328,7 @@ def _sample_acoustic_vector(label: int, subdims: Dict[str, float], rng: np.rando
         hnr = float(np.clip(10.0 + rng.normal(0, 3.3), 1.0, 22.0))
         mfcc_shift = 10.5
     else:
-        pitch_mean = 204.0 + speaker_f0_offset + 15.0 * somatic_boost + rng.normal(0, 20.0)
+        pitch_mean = 232.0 + speaker_f0_offset + 15.0 * somatic_boost + rng.normal(0, 20.0)
         pitch_std = abs(41.0 + 9.0 * somatic_boost + rng.normal(0, 11.0))
         pitch_range = abs(92.0 + rng.normal(0, 24.0))
         jitter = abs(0.054 + 0.013 * somatic_boost + rng.normal(0, 0.015))
@@ -345,7 +345,7 @@ def _sample_acoustic_vector(label: int, subdims: Dict[str, float], rng: np.rando
     duration = float(np.clip(rng.normal(24.0, 7.5), 8.0, 55.0))
     return {
         "duration_sec": round(duration, 3),
-        "pitch_mean_hz": round(float(np.clip(pitch_mean, 85.0, 340.0)), 2),
+        "pitch_mean_hz": round(float(np.clip(pitch_mean, 95.0, 380.0)), 2),
         "pitch_std_hz": round(float(np.clip(pitch_std, 5.0, 95.0)), 2),
         "pitch_range_hz": round(float(np.clip(pitch_range, 15.0, 190.0)), 2),
         "pitch_jitter_proxy": round(float(np.clip(jitter, 0.005, 0.14)), 4),
@@ -372,7 +372,7 @@ def _sample_acoustic_vector(label: int, subdims: Dict[str, float], rng: np.rando
 
 def build_multimodal_dataset(n_samples: int = 1800, seed: int = 2204) -> pd.DataFrame:
     """
-    1.800 örneklik tam ayrık (zero-leakage) train/val/test bölümlü çok modlu veri seti.
+    1.800 örneklik tam ayrık (sıfır şablon sızıntılı) ortaokul/LGS train/val/test çok modlu veri seti.
     - Train: 1.200 (400/sınıf)
     - Val:   240   (80/sınıf)
     - Test:  360   (120/sınıf)
@@ -384,8 +384,8 @@ def build_multimodal_dataset(n_samples: int = 1800, seed: int = 2204) -> pd.Data
         "test": int(round(n_samples * (360 / 1800))) // 3,
     }
 
-    grades = ["9", "10", "11", "12"]
-    grade_probs = [0.15, 0.20, 0.30, 0.35]
+    grades = ["5", "6", "7", "8"]
+    grade_probs = [0.12, 0.18, 0.30, 0.40]
     connectors = [", ", "; bu yüzden ", " ve ", ". Özellikle "]
 
     rows: List[Dict[str, object]] = []
@@ -404,7 +404,6 @@ def build_multimodal_dataset(n_samples: int = 1800, seed: int = 2204) -> pd.Data
                 body = bodies[bd_idx]
                 closer = closers[cl_idx]
 
-                # Sosyal beğenirlik / bastırılmış metin (%6 High & %5 Med — ses kaydı bu vakaları yakalar!)
                 is_masked = False
                 if label == 2 and rng.random() < 0.06:
                     text = MASKED_TEXTS_HIGH[int(rng.integers(0, len(MASKED_TEXTS_HIGH)))]
@@ -413,7 +412,6 @@ def build_multimodal_dataset(n_samples: int = 1800, seed: int = 2204) -> pd.Data
                     text = MASKED_TEXTS_MED[int(rng.integers(0, len(MASKED_TEXTS_MED)))]
                     is_masked = True
                 else:
-                    # Karma sınır cümlesi (%8)
                     boundary = rng.random() < 0.08
                     if boundary:
                         if label == 0:
@@ -433,7 +431,6 @@ def build_multimodal_dataset(n_samples: int = 1800, seed: int = 2204) -> pd.Data
                 base_score = {0: 21.0, 1: 53.0, 2: 84.0}[label]
                 anxiety_score = float(np.clip(round(base_score + rng.normal(0, 8.5), 1), 3.0, 99.0))
 
-                # Akustik gürültü (%6 komşu sınıf sapması, ancak bastırılmış metinlerde ses doğru sinyali taşır!)
                 ac_label = label
                 if not is_masked and rng.random() < 0.06:
                     ac_label = 1 if label in (0, 2) else int(rng.choice([0, 2]))
@@ -474,4 +471,4 @@ if __name__ == "__main__":
     tr, va, te = split_group_stratified(df)
     print(f"Toplam: {len(df)} | Train: {len(tr)} | Val: {len(va)} | Test: {len(te)}")
     print("Sınıf dağılımı (Test):\n", te["label"].value_counts().sort_index())
-    print("Maskelenmiş metin (sesin yakaladığı vakalar):", int(df["is_masked_text"].sum()))
+    print("Sınıf düzeyleri:", df["grade_level"].value_counts().sort_index().to_dict())

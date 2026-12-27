@@ -77,6 +77,11 @@ def build_html(data: dict) -> str:
     fig4 = img_data_uri("fig4_longitudinal_simulation.png")
     fig5 = img_data_uri("fig5_kvkk_architecture.png")
 
+    by_id = {r["id"]: r for r in data["multimodal_ablation_table"]}
+    fu_f1 = by_id["fusion_berturk_audio"]["macro_f1"] * 100
+    sim_edr = m_c["early_detection_rate_3d_pct"]
+    sim_wlr = m_c["counselor_triage_workload_reduction_vs_raw_pct"]
+
     return f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -294,7 +299,7 @@ def build_html(data: dict) -> str:
     <span class="cover-tag">TÜBİTAK 2204-A • Sistem Mimarisi &amp; Teknik Kılavuz</span>
     <h1>RehberNabız (SKET-AI)</h1>
     <div class="subtitle">
-      Lise Öğrencilerinde Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden,
+      Ortaokul Öğrencilerinde (5–8. Sınıf / LGS Hazırlık) Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden,
       6698 Sayılı KVKK Uyumlu Çok Modlu Rehberlik Karar Destek Sistemi
     </div>
     <p style="margin-top:16px; color:#d7ece6; font-size:10.5pt; text-align:left;">
@@ -306,11 +311,11 @@ def build_html(data: dict) -> str:
 
     <div class="cover-metrics">
       <div class="cm-card">
-        <div class="cm-val">%97.50</div>
-        <div class="cm-lbl">BERTurk + Ses Çok Modlu Füzyon Macro-F1 (Sıfır-Sızıntılı Test, n=360)</div>
+        <div class="cm-val">%{fu_f1:.2f}</div>
+        <div class="cm-lbl">BERTurk + Ses Çok Modlu Füzyon Macro-F1 (Sıfır-Sızıntılı LGS Test, n=360)</div>
       </div>
       <div class="cm-card">
-        <div class="cm-val">%100.0</div>
+        <div class="cm-val">%{sim_edr:.1f}</div>
         <div class="cm-lbl">Yükselen Kaygıda 3 Gün İçi Erken Tespit (300 Öğrencilik EWMA Simülasyonu)</div>
       </div>
       <div class="cm-card">
@@ -318,7 +323,7 @@ def build_html(data: dict) -> str:
         <div class="cm-lbl">Diske Yazılan Ham Ses ve Kimlik Sütunu (6698 Sayılı KVKK Zero-Retention)</div>
       </div>
       <div class="cm-card">
-        <div class="cm-val">%62.04</div>
+        <div class="cm-val">%{sim_wlr:.2f}</div>
         <div class="cm-lbl">Rehber Öğretmen Triyaj İş Yükü Azaltımı (Tek Günlük Ham Eşiğiyle Kıyas)</div>
       </div>
     </div>
@@ -333,9 +338,9 @@ def build_html(data: dict) -> str:
 <!-- BÖLÜM 1 -->
 <h1 class="sec">1. Projenin Amacı, Problemi ve Bilimsel Temeli</h1>
 <p>
-  Kalabalık liselerde 1 okul rehber öğretmenine çoğu zaman 400–700 arasında öğrenci düşmektedir. Özellikle
-  YKS (TYT/AYT) hazırlık sürecindeki 11. ve 12. sınıf öğrencilerinde yoğun sınav kaygısı; uyku bozukluğu,
-  somatik belirtiler (çarpıntı, nefes darlığı, terleme), bilişsel blokaj ve akademik tükenmişliğe yol açmaktadır.
+  Kalabalık ortaokullarda 1 okul rehber öğretmenine çoğu zaman 400–700 arasında öğrenci düşmektedir. Özellikle
+  <strong>LGS (Liselere Geçiş Sistemi)</strong> hazırlık sürecindeki 7. ve 8. sınıf öğrencilerinde (12–14 yaş) yoğun sınav kaygısı; uyku bozukluğu,
+  somatik belirtiler (çarpıntı, nefes darlığı, terleme), yeni nesil sorularda bilişsel blokaj ve akademik tükenmişliğe yol açmaktadır.
   Geleneksel kâğıt-kalem ölçekleri (ör. Westside Sınav Kaygısı Ölçeği — Driscoll, 2007; Totan &amp; Yavuz, 2009)
   yılda yalnızca 1–2 kez uygulanabildiği için hızlı kaygı yükselişlerini geç fark etmekte ve öğrencilerin
   <em>sosyal beğenirlik</em> (iyi görünme) eğilimi nedeniyle gerçek riski maskeleyebilmektedir.
@@ -381,7 +386,7 @@ def build_html(data: dict) -> str:
 </div>
 
 <ol>
-  <li><strong>İstemci Katmanı (Tarayıcı — <code>frontend/app.js</code>):</strong> Öğrenci yalnızca sınıf düzeyini seçer ve tek yönlü anonim kodunu (<code>OGR-12-XXXXXX</code>) kullanır. Mikrofon kullanılırsa tarayıcı içi <strong>Web Audio API</strong> sesi 16 kHz tek kanallı PCM WAV formatına kodlayarak doğrudan bellekten (Blob) API'ye iletir.</li>
+  <li><strong>İstemci Katmanı (Tarayıcı — <code>frontend/app.js</code>):</strong> Öğrenci yalnızca sınıf düzeyini (5–8. sınıf) seçer ve tek yönlü anonim kodunu (<code>OGR-8-XXXXXX</code>) kullanır. Mikrofon kullanılırsa tarayıcı içi <strong>Web Audio API</strong> sesi 16 kHz tek kanallı PCM WAV formatına kodlayarak doğrudan bellekten (Blob) API'ye iletir.</li>
   <li><strong>KVKK Güvenlik Kapısı (<code>ml/kvkk.py</code> &amp; <code>ml/audio_features.py</code>):</strong> Metin önce 6 katmanlı PII maskeleme filtresinden ve kriz güvenlik taramasından geçer. Ses geldiyse diske kesinlikle yazılmadan <code>io.BytesIO</code> üzerinde 23 akustik öznitelik çıkarılır ve ham sinyal bellekten temizlenir.</li>
   <li><strong>Çok Modlu Analiz &amp; XAI (<code>ml/analyzer.py</code>):</strong> Metin NLP olasılıkları ile ses akustik olasılıkları geç füzyon (Late Fusion) ile birleştirilir; 0–100 kaygı skoru, 4 alt boyut puanı, XAI kelime katkıları ve öğrenciye yargısız destekleyici geri bildirim üretilir.</li>
   <li><strong>Sıfır-PII Depolama &amp; EWMA Triyaj (<code>backend/database.py</code>, <code>backend/main.py</code>):</strong> SQLite veritabanına yalnızca anonim kod, maskelenmiş metin ve sayısal skorlar kaydedilir. Rehberlik ekranı açıldığında her öğrencinin zaman serisi <strong>EWMA + 7 Günlük Eğim</strong> algoritmasıyla sıralanır.</li>
@@ -406,7 +411,7 @@ def build_html(data: dict) -> str:
     <tr>
       <td><strong>Çift Anahtarlı Psödonimizasyon</strong> (Md. 4)</td>
       <td><code>ml/kvkk.py</code></td>
-      <td>Veritabanında <code>ad</code>, <code>soyad</code>, <code>tc</code>, <code>telefon</code>, <code>eposta</code> sütunu yoktur. Tuzlanmış <code>HMAC-SHA256</code> ile <code>OGR-12-7F3A9B</code> gibi tek yönlü kod üretilir. Gerçek öğrenci eşleştirmesi yalnızca rehberlik servisinin çevrimdışı (offline) kasa defterinde tutulur.</td>
+      <td>Veritabanında <code>ad</code>, <code>soyad</code>, <code>tc</code>, <code>telefon</code>, <code>eposta</code> sütunu yoktur. Tuzlanmış <code>HMAC-SHA256</code> ile <code>OGR-8-7F3A9B</code> gibi tek yönlü kod üretilir. Gerçek öğrenci eşleştirmesi yalnızca rehberlik servisinin çevrimdışı (offline) kasa defterinde tutulur.</td>
     </tr>
     <tr>
       <td><strong>Otomatik PII Maskeleme</strong> (Md. 12)</td>
@@ -442,12 +447,12 @@ def build_html(data: dict) -> str:
 
 <h2 class="sub">4.1. Sıfır Şablon Sızıntılı Veri Seti ve Zor Vakalar (<code>ml/dataset_builder.py</code>)</h2>
 <p>
-  Etik kurul ve MEB izni olmadan 18 yaş altı gerçek öğrencilerden klinik veri toplanmamış; Westside ve Spielberger/CTAS
-  maddelerinden türetilen <strong>1.800 örneklik</strong> (600 Düşük, 600 Orta, 600 Yüksek) çok modlu veri seti
+  Etik kurul ve MEB izni olmadan 10–14 yaş aralığındaki ortaokul öğrencilerinden klinik veri toplanmamış; Westside ve Spielberger/CTAS
+  maddelerinden türetilen <strong>1.800 örneklik</strong> (600 Düşük, 600 Orta, 600 Yüksek) ortaokul/LGS çok modlu veri seti
   oluşturulmuştur. Klasik sentetik veri setlerindeki <em>şablon sızıntısını (data leakage)</em> tamamen engellemek için
   Eğitim (1.200), Doğrulama (240) ve Test (360) kümelerinin açılış, gövde ve kapanış cümle havuzları <strong>%100
   birbirinden ayrık (disjoint)</strong> tasarlanmıştır. Ayrıca Türkçe olumsuzlama içeren zor negatifler
-  (<em>"Eskiden sınav öncesi kalbim çok çarpardı ama artık hiç panik yapmıyorum"</em>) ve sosyal beğenirlik nedeniyle
+  (<em>"Eskiden LGS denemesi öncesi kalbim çok çarpardı ama artık hiç panik yapmıyorum"</em>) ve sosyal beğenirlik nedeniyle
   metinde gizlenmiş ancak seste stres taşıyan vakalar eklenmiştir.
 </p>
 
@@ -561,7 +566,7 @@ def build_html(data: dict) -> str:
   </div>
 </div>
 
-<h2 class="sub">5.3. 300 Öğrencilik Kalabalık Lise 14 Günlük EWMA Simülasyonu</h2>
+<h2 class="sub">5.3. 300 Öğrencilik Kalabalık Ortaokul 14 Günlük EWMA Simülasyonu</h2>
 <table>
   <thead>
     <tr>
@@ -619,7 +624,7 @@ def build_html(data: dict) -> str:
   <tbody>
     <tr><td><code>ml/kvkk.py</code></td><td>HMAC-SHA256 anonim kod üretimi, 6 katmanlı PII maskeleme motoru ve KVKK denetim raporu.</td></tr>
     <tr><td><code>ml/audio_features.py</code></td><td>RAM-içi <code>librosa</code> 23 akustik biyobelirteç çıkarıcı, açıklanabilir gösterge üretici ve demo WAV sentezleyici.</td></tr>
-    <tr><td><code>ml/dataset_builder.py</code></td><td>1.800 örneklik sıfır şablon sızıntılı (disjoint) Türkçe sınav kaygısı metin + akustik veri seti oluşturucu.</td></tr>
+    <tr><td><code>ml/dataset_builder.py</code></td><td>1.800 örneklik sıfır şablon sızıntılı (disjoint) Türkçe ortaokul/LGS sınav kaygısı metin + akustik veri seti oluşturucu.</td></tr>
     <tr><td><code>ml/analyzer.py</code></td><td>Çok modlu analiz motoru, 4 psikometrik alt boyut puanlayıcı, XAI kelime katkısı, kriz katmanı ve EWMA önceliklendirici.</td></tr>
     <tr><td><code>backend/database.py</code></td><td>Sıfır-PII ve sıfır-ham-ses (<code>CHECK raw_audio_stored = 0</code>) SQLite veritabanı katmanı ve KVKK Md. 7 silme işlemi.</td></tr>
     <tr><td><code>backend/main.py</code></td><td>FastAPI REST API sunucusu, statik web arayüzü dağıtımı ve ilk açılışta 30 anonim profillik okul kohortu yüklemesi.</td></tr>

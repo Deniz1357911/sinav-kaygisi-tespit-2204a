@@ -5,7 +5,7 @@
 ---
 
 ## Üst Başlık Bandı (Banner — 90 × 16 cm)
-- **Proje Başlığı:** Lise Öğrencilerinde Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (*RehberNabız / SKET-AI*)
+- **Proje Başlığı:** Ortaokul Öğrencilerinde (LGS Hazırlık) Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (*RehberNabız / SKET-AI*)
 - **Alan / Tematik Alan:** Yazılım / Yapay Zeka ve Eğitim Teknolojileri
 - **Vurgu Şeridi:** `6698 Sayılı KVKK Uyumlu` • `Sıfır Ham Ses Depolama` • `BERTurk + Ses Akustik Füzyonu` • `EWMA Boylamsal Triyaj`
 
@@ -13,10 +13,10 @@
 
 ## Sol Sütun (Problem, Amaç ve KVKK Mimarisi)
 1. **Problem ve Amaç:**
-   - Kalabalık liselerde 1 rehber öğretmene 400–700+ öğrenci düşmekte; tek seferlik anketler (Westside, Spielberger) sosyal beğenirlik yanlılığına açık kalmakta ve yükselen kaygıyı erken yakalayamamaktadır.
+   - Kalabalık ortaokullarda 1 rehber öğretmene 400–700+ öğrenci düşmekte; özellikle LGS hazırlığındaki 7. ve 8. sınıflarda tek seferlik anketler (Westside, Spielberger) sosyal beğenirlik yanlılığına açık kalmakta ve yükselen kaygıyı erken yakalayamamaktadır.
    - **Amaç:** Anonim günlük metinler ve 15 saniyelik ses kayıtlarından çok modlu yapay zeka ile kaygı skoru üretip rehber öğretmene şeffaf (XAI) risk önceliklendirmesi sunmak.
 2. **6698 Sayılı KVKK (Privacy-by-Design) Mimarisi:**
-   - **Çift Anahtarlı Psödonimizasyon:** Sistemde ad-soyad/TCKN yok; yalnızca `HMAC-SHA256` anonim kod (`OGR-12-XXXXXX`). Eşleştirme defteri yalnızca rehberlik servisinde çevrimdışı tutulur.
+   - **Çift Anahtarlı Psödonimizasyon:** Sistemde ad-soyad/TCKN yok; yalnızca `HMAC-SHA256` anonim kod (`OGR-8-XXXXXX`). Eşleştirme defteri yalnızca rehberlik servisinde çevrimdışı tutulur.
    - **Sıfır Ham Ses Depolama:** Ses kaydı diske yazılmaz; RAM'de 23 akustik biyobelirtece (F0/Pitch, Jitter, Shimmer, Duraklama, MFCC) çevrilip silinir.
    - **Otomatik PII Maskeleme & Klinik Tanı Reddi:** Metindeki telefon/TCKN/ad anında maskelenir; sistem teşhis koymaz, yalnızca karar desteği sunar.
    - *(Görsel Yerleşimi: `ml/figures/fig5_kvkk_architecture.png`)*

@@ -30,27 +30,27 @@ client = TestClient(app)
 def test_kvkk_pii_redaction_all_entities():
     raw = (
         "Benim adım Ali Kaya, okul numaram 1453, T.C. 12345678901, "
-        "tel 0532 555 44 33, mail ali.kaya@lise.edu.tr ve @alikaya_yks."
+        "tel 0532 555 44 33, mail ali.kaya@ortaokul.edu.tr ve @alikaya_lgs."
     )
     res = sanitize_pii(raw)
     assert res.pii_detected is True
     assert "12345678901" not in res.sanitized_text
     assert "0532" not in res.sanitized_text
-    assert "ali.kaya@lise.edu.tr" not in res.sanitized_text
+    assert "ali.kaya@ortaokul.edu.tr" not in res.sanitized_text
     assert "Ali Kaya" not in res.sanitized_text
     assert "1453" not in res.sanitized_text
-    assert "@alikaya_yks" not in res.sanitized_text
+    assert "@alikaya_lgs" not in res.sanitized_text
     types = {r["type"] for r in res.redactions}
     assert {"TC_KIMLIK", "TELEFON", "EPOSTA", "AD_SOYAD", "OKUL_NO", "SOSYAL_MEDYA"}.issubset(types)
 
 
 def test_kvkk_pseudonymization_format_and_determinism():
-    code1 = pseudonymize_identifier("ogrenci-secret-01", grade_level="12")
-    code2 = pseudonymize_identifier("ogrenci-secret-01", grade_level="12")
-    code3 = generate_anonymous_code(grade_level="11")
+    code1 = pseudonymize_identifier("ogrenci-secret-01", grade_level="8")
+    code2 = pseudonymize_identifier("ogrenci-secret-01", grade_level="8")
+    code3 = generate_anonymous_code(grade_level="7")
     assert code1 == code2
-    assert code1.startswith("OGR-12-")
-    assert code3.startswith("OGR-11-")
+    assert code1.startswith("OGR-8-")
+    assert code3.startswith("OGR-7-")
     assert "ogrenci-secret-01" not in code1
 
 
@@ -107,11 +107,11 @@ def test_api_end_to_end_multimodal_and_kvkk_erasure():
     assert r_health.json()["kvkk_zero_audio_retention"] is True
 
     # 2. Açık rıza olmadan kayıt reddi
-    r_no_consent = client.post("/api/student/register", json={"grade_level": "12", "consent_given": False})
+    r_no_consent = client.post("/api/student/register", json={"grade_level": "8", "consent_given": False})
     assert r_no_consent.status_code == 400
 
     # 3. Anonim kod üretimi
-    r_reg = client.post("/api/student/register", json={"grade_level": "12", "consent_given": True})
+    r_reg = client.post("/api/student/register", json={"grade_level": "8", "consent_given": True})
     assert r_reg.status_code == 200
     anon_id = r_reg.json()["anon_id"]
 
@@ -121,8 +121,8 @@ def test_api_end_to_end_multimodal_and_kvkk_erasure():
         "/api/analyze/multimodal",
         data={
             "anon_id": anon_id,
-            "grade_level": "12",
-            "text": "Benim adım Mehmet Demir 0533 999 88 77 sınavda kalbim çok çarpıyor ve nefesim daralıyor.",
+            "grade_level": "8",
+            "text": "Benim adım Mehmet Demir 0533 999 88 77 LGS denemesinde kalbim çok çarpıyor ve nefesim daralıyor.",
             "consent_given": "true",
             "save_to_history": "true",
         },

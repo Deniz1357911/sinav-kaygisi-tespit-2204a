@@ -8,9 +8,9 @@ const SUBDIM_LABELS = {
 };
 
 const PRESETS = {
-  low: "Bugün TYT matematik denemesi çözdüm, yanlışlarımı analiz edip eksiklerimi net gördüm. Sınav yaklaşıyor ama planlı gidince rahatlıyorum, kaygılı değilim sadece biraz daha pratik yapmam gerekiyor.",
-  med: "Benim adım Deniz Aydın, telefonum 0532 411 22 33. Son iki haftadır deneme netlerim yerinde sayıyor, sınav sabahları midemde hafif bir kasılma oluyor. Ailemi hayal kırıklığına uğratmak istemiyorum, geceleri hemen uyuyamıyorum.",
-  high: "Artık sınav kelimesini duyduğum anda kalbim göğsümden çıkacak gibi çarpıyor. Deneme sınavında kağıda baktığımda zihnim tamamen boşaldı, nefesim daralıyor ve ellerim titrediği için kalemi bile tutamıyorum. Tamamen tükendim ve çaresiz hissediyorum.",
+  low: "Bugün LGS matematik yeni nesil denemesi çözdüm, yanlışlarımı analiz edip eksiklerimi net gördüm. LGS yaklaşıyor ama planlı gidince rahatlıyorum, kaygılı değilim sadece biraz daha soru pratiği yapmam gerekiyor.",
+  med: "Benim adım Deniz Aydın, telefonum 0532 411 22 33. Son iki haftadır LGS deneme netlerim yerinde sayıyor, deneme sınavı sabahları midemde hafif bir kasılma oluyor. Ailemi hayal kırıklığına uğratmak istemiyorum, geceleri hemen uyuyamıyorum.",
+  high: "Artık LGS kelimesini duyduğum anda kalbim göğsümden çıkacak gibi çarpıyor. Deneme sınavında kağıda baktığımda zihnim tamamen boşaldı, nefesim daralıyor ve ellerim titrediği için kalemi bile tutamıyorum. Tamamen tükendim ve çaresiz hissediyorum.",
 };
 
 let recordedWavBlob = null;

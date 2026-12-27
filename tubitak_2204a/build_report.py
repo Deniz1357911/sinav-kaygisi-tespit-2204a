@@ -37,22 +37,23 @@ def build_abstract(data: dict) -> str:
     sim_b = data["longitudinal_simulation_300_students"]["methods"]["method_b_single_day_raw"]
 
     abstract = (
-        f"Kalabalık liselerde rehber öğretmen başına düşen öğrenci sayısının yüksek olması, sınav kaygısı "
-        f"yüksek öğrencilerin akademik düşüş veya kriz yaşamadan önce erken fark edilmesini güçleştirmektedir. "
-        f"Geleneksel ölçekler statik olup sosyal beğenirlik yanlılığına açıktır. Bu projede, lise öğrencilerinin "
-        f"gönüllü paylaştığı anonim günlük metinler ve kısa ses kayıtlarından çok modlu yapay zeka ile kaygı "
-        f"skoru hesaplayıp rehber öğretmenlere 6698 Sayılı KVKK uyumlu risk önceliklendirmesi sunan RehberNabız "
-        f"(SKET-AI) karar destek sistemi geliştirilmiştir. Mahremiyet tasarımı kapsamında öğrenci kimliği yerine "
-        f"tek yönlü HMAC-SHA256 anonim kod kullanılmış, metin içi kişisel veriler otomatik maskelenmiş ve ham ses "
-        f"kayıtları diske yazılmadan yalnızca bellekte 23 akustik özniteliğe dönüştürülerek silinmiştir. Westside "
-        f"ve Spielberger alt boyutlarına dayalı 1.800 örneklik sıfır şablon sızıntılı veri seti üzerinde Google Colab "
-        f"NVIDIA L4 GPU ile yürütülen ablasyon deneylerinde; Sadece Metin TF-IDF+LR %{tf_f1:.2f}, Sadece Ses %{au_f1:.2f} ve "
-        f"ince ayarlı BERTurk %{be_f1:.2f} Macro-F1 elde ederken, önerilen BERTurk+Ses Çok Modlu Füzyon modeli %{fu_f1:.2f} "
-        f"Macro-F1, {fu_auc:.4f} Macro ROC-AUC ve %100 yüksek risk duyarlılığına ulaşmıştır. 300 öğrencilik 14 günlük "
-        f"okul simülasyonunda EWMA ve 7 günlük eğim tabanlı önceliklendirme, tek günlük sıçrama yanlış alarmlarını "
+        f"Kalabalık ortaokullarda rehber öğretmen başına düşen öğrenci sayısının yüksek olması, özellikle Liselere "
+        f"Geçiş Sistemi (LGS) hazırlık sürecindeki sınav kaygısı yüksek öğrencilerin akademik düşüş veya kriz "
+        f"yaşamadan önce erken fark edilmesini güçleştirmektedir. Geleneksel ölçekler statik olup sosyal beğenirlik "
+        f"yanlılığına açıktır. Bu projede, ortaokul öğrencilerinin (5–8. sınıf) gönüllü paylaştığı anonim günlük "
+        f"metinler ve kısa ses kayıtlarından çok modlu yapay zeka ile kaygı skoru hesaplayıp rehber öğretmenlere "
+        f"6698 Sayılı KVKK uyumlu risk önceliklendirmesi sunan RehberNabız (SKET-AI) karar destek sistemi "
+        f"geliştirilmiştir. Mahremiyet tasarımı kapsamında öğrenci kimliği yerine tek yönlü HMAC-SHA256 anonim kod "
+        f"kullanılmış, metin içi kişisel veriler otomatik maskelenmiş ve ham ses kayıtları diske yazılmadan yalnızca "
+        f"bellekte 23 akustik özniteliğe dönüştürülerek silinmiştir. Westside ve Spielberger alt boyutlarına dayalı "
+        f"1.800 örneklik sıfır şablon sızıntılı LGS veri seti üzerinde Google Colab NVIDIA L4 GPU ile yürütülen "
+        f"ablasyon deneylerinde; Sadece Metin TF-IDF+LR %{tf_f1:.2f}, Sadece Ses %{au_f1:.2f} ve ince ayarlı "
+        f"BERTurk %{be_f1:.2f} Macro-F1 elde ederken, önerilen BERTurk+Ses Çok Modlu Füzyon modeli %{fu_f1:.2f} "
+        f"Macro-F1, {fu_auc:.4f} Macro ROC-AUC ve %{by_id['fusion_berturk_audio']['high_risk_recall']*100:.0f} yüksek risk duyarlılığına ulaşmıştır. 300 öğrencilik 14 günlük "
+        f"ortaokul simülasyonunda EWMA ve 7 günlük eğim tabanlı önceliklendirme, tek günlük sıçrama yanlış alarmlarını "
         f"%{sim_b['spike_false_alarm_rate_pct']:.2f}'den %{sim_c['spike_false_alarm_rate_pct']:.2f}'e düşürerek yükselen kaygılı öğrencilerin "
         f"%{sim_c['early_detection_rate_3d_pct']:.1f}'ini ilk 3 günde tespit etmiş ve rehberlik triyaj yükünü "
-        f"%{sim_c['counselor_triage_workload_reduction_vs_raw_pct']:.2f} azaltmıştır. Sistem tıbbi tanı koymadan şeffaf rehberlik desteği sunmaktadır."
+        f"%{sim_c['counselor_triage_workload_reduction_vs_raw_pct']:.2f} azaltmıştır."
     )
     return abstract
 
@@ -108,7 +109,7 @@ def build_all() -> None:
     # 1. Proje_Ozeti.md
     ozet_md = (
         "# TÜBİTAK 2204-A Proje Özeti\n\n"
-        "**Proje Adı:** Lise Öğrencilerinde Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (RehberNabız / SKET-AI)\n"
+        "**Proje Adı:** Ortaokul Öğrencilerinde (LGS Hazırlık) Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (RehberNabız / SKET-AI)\n"
         "**Alan / Tematik Alan:** Yazılım / Yapay Zeka ve Eğitim Teknolojileri\n"
         f"**Kelime Sayısı:** {word_count} kelime *(TÜBİTAK 2204-A 150–250 kelime sınırına tam uyumlu)*\n\n"
         "---\n\n"
@@ -137,7 +138,7 @@ def build_all() -> None:
     p_top.runs[0].font.color.rgb = RGBColor(0x18, 0x5C, 0x52)
 
     p_title = doc.add_paragraph(
-        "LİSE ÖĞRENCİLERİNDE SINAV KAYGISINI SES VE METİN ANALİZİYLE ERKEN TESPİT EDEN KVKK UYUMLU DESTEK SİSTEMİ (REHBERNABIZ / SKET-AI)"
+        "ORTAOKUL ÖĞRENCİLERİNDE (LGS HAZIRLIK) SINAV KAYGISINI SES VE METİN ANALİZİYLE ERKEN TESPİT EDEN KVKK UYUMLU DESTEK SİSTEMİ (REHBERNABIZ / SKET-AI)"
     )
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.runs[0].bold = True
@@ -152,29 +153,29 @@ def build_all() -> None:
     doc.add_paragraph(abstract)
     p_kw = doc.add_paragraph()
     p_kw.add_run("Anahtar Kelimeler: ").bold = True
-    p_kw.add_run("Sınav Kaygısı, Doğal Dil İşleme (BERTurk), Ses Akustik Analizi, Çok Modlu Yapay Zeka, KVKK ve Mahremiyet.")
+    p_kw.add_run("LGS Sınav Kaygısı, Ortaokul Rehberliği, Doğal Dil İşleme (BERTurk), Ses Akustik Analizi, KVKK.")
 
     # 2. AMAÇ
     doc.add_heading("2. AMAÇ", level=1)
     doc.add_paragraph(
-        "Bu araştırmanın temel amacı, kalabalık liselerde rehber öğretmenlerin yüksek sınav kaygısı yaşayan "
-        "öğrencileri akademik performans kaybı veya yoğun tükenmişlik gelişmeden önce erken fark edebilmelerini "
-        "sağlayan, 6698 Sayılı Kişisel Verilerin Korunması Kanunu'na (KVKK) tam uyumlu, çok modlu (metin + ses) "
-        "ve açıklanabilir (XAI) bir yapay zeka karar destek prototipi geliştirmektir. Sistem, kesinlikle tıbbi "
-        "veya psikiyatrik tanı koymayı değil; sınırlı rehberlik görüşme kapasitesini en yüksek ve süreğen risk "
-        "altındaki anonim öğrencilere bilimsel önceliklendirmeyle yönlendirmeyi hedeflemektedir."
+        "Bu araştırmanın temel amacı, kalabalık ortaokullarda rehber öğretmenlerin özellikle Liselere Geçiş Sistemi (LGS) "
+        "hazırlık sürecinde yüksek sınav kaygısı yaşayan 5–8. sınıf öğrencilerini akademik performans kaybı veya yoğun "
+        "tükenmişlik gelişmeden önce erken fark edebilmelerini sağlayan, 6698 Sayılı Kişisel Verilerin Korunması Kanunu'na "
+        "(KVKK) tam uyumlu, çok modlu (metin + ses) ve açıklanabilir (XAI) bir yapay zeka karar destek prototipi geliştirmektir. "
+        "Sistem, kesinlikle tıbbi veya psikiyatrik tanı koymayı değil; sınırlı rehberlik görüşme kapasitesini en yüksek ve "
+        "süreğen risk altındaki anonim öğrencilere bilimsel önceliklendirmeyle yönlendirmeyi hedeflemektedir."
     )
 
     # 3. GİRİŞ VE LİTERATÜR TARAMASI
     doc.add_heading("3. GİRİŞ VE LİTERATÜR TARAMASI", level=1)
     doc.add_paragraph(
-        "Yükseköğretim Kurumları Sınavı (YKS) gibi yüksek riskli merkezi sınavlara hazırlanan lise öğrencileri, "
-        "yoğun akademik baskı, aile beklentisi ve akran rekabeti nedeniyle sınav kaygısı açısından kritik bir "
-        "risk grubundadır. Cassady ve Johnson (2002), sınav kaygısının özellikle bilişsel kuruntu (worry) "
-        "bileşeninin çalışma belleğini meşgul ederek sınav performansını istatistiksel olarak anlamlı biçimde "
-        "düşürdüğünü ortaya koymuştur. Driscoll (2007) tarafından geliştirilen ve Totan ile Yavuz (2009) tarafından "
-        "Türkçeye uyarlanarak geçerlik-güvenirliği (Cronbach α = 0.89) doğrulanan Westside Sınav Kaygısı Ölçeği, "
-        "okullarda yaygın kullanılan önemli bir tarama aracıdır. Ancak geleneksel kâğıt-kalem ölçekleri yılda "
+        "Liselere Geçiş Sistemi (LGS) gibi yüksek riskli merkezi sınavlara hazırlanan ortaokul öğrencileri (özellikle "
+        "12–14 yaş aralığındaki 7. ve 8. sınıflar), yoğun akademik baskı, aile beklentisi, yeni nesil soru zorluğu ve "
+        "akran rekabeti nedeniyle sınav kaygısı açısından kritik bir risk grubundadır. Cassady ve Johnson (2002), sınav "
+        "kaygısının özellikle bilişsel kuruntu (worry) bileşeninin çalışma belleğini meşgul ederek sınav performansını "
+        "istatistiksel olarak anlamlı biçimde düşürdüğünü ortaya koymuştur. Driscoll (2007) tarafından geliştirilen ve "
+        "Totan ile Yavuz (2009) tarafından Türkçeye uyarlanarak geçerlik-güvenirliği (Cronbach α = 0.89) doğrulanan "
+        "Westside Sınav Kaygısı Ölçeği, ortaokul ve lise düzeylerinde yaygın kullanılan önemli bir tarama aracıdır. Ancak geleneksel kâğıt-kalem ölçekleri yılda "
         "yalnızca bir veya iki kez uygulanabilmekte, dinamik kaygı yükselişlerini kaçırmakta ve öğrencilerin "
         "sosyal beğenirlik yanlılığı nedeniyle gerçek durumlarını gizlemesine açık kalmaktadır."
     )
@@ -198,7 +199,7 @@ def build_all() -> None:
         "Sistem 6698 Sayılı KVKK'nın veri minimizasyonu (Md. 4), açık rıza (Md. 5), silme hakkı (Md. 7) ve teknik "
         "tedbirler (Md. 12) ilkeleri esas alınarak tasarlanmıştır: (1) Çift Anahtarlı Psödonimizasyon: Veritabanında "
         "ad, soyad, T.C. kimlik veya okul numarası sütunu bulunmaz; öğrenciye tek yönlü HMAC-SHA256 anonim kod "
-        "(ör. OGR-12-7F3A9B) atanır ve eşleştirme defteri yalnızca rehberlik servisinde çevrimdışı tutulur. "
+        "(ör. OGR-8-7F3A9B) atanır ve eşleştirme defteri yalnızca rehberlik servisinde çevrimdışı tutulur. "
         "(2) Otomatik PII Maskeleme: Metindeki olası TCKN, telefon, e-posta, ad-soyad ve okul no ifadeleri NLP "
         "öncesinde otomatik maskelenir. (3) Sıfır Ham Ses Depolama (Zero-Retention Audio): Ses kaydı diske yazılmaz "
         "(veritabanında CHECK (raw_audio_stored = 0) kısıtı bulunur); yalnızca RAM üzerinde 23 akustik sayısal "
@@ -208,10 +209,10 @@ def build_all() -> None:
 
     doc.add_heading("4.2. Sıfır Şablon Sızıntılı Psikometrik Veri Seti ve Etik Sınırlar", level=2)
     doc.add_paragraph(
-        "18 yaş altı öğrencilerden MEB Araştırma İzni ve Etik Kurul Onayı olmadan gerçek klinik veri toplanmasının "
-        "etik dışılığı gözetilerek, prototip doğrulama aşamasında Westside (Totan & Yavuz, 2009) ve Spielberger/CTAS "
-        "4 alt boyutundan (Bilişsel Kuruntu, Duyuşsal/Somatik, Kaçınma/Tükenmişlik, Sosyal/Aile Baskısı) türetilen "
-        "1.800 örneklik (600 Düşük, 600 Orta, 600 Yüksek) çok modlu deneysel veri seti oluşturulmuştur. Modelin "
+        "10–14 yaş aralığındaki ortaokul öğrencilerinden MEB Araştırma İzni, Etik Kurul Onayı ve Veli Onamı olmadan "
+        "gerçek klinik veri toplanmasının etik dışılığı gözetilerek, prototip doğrulama aşamasında Westside (Totan & Yavuz, 2009) "
+        "ve Spielberger/CTAS 4 alt boyutundan (Bilişsel Kuruntu, Duyuşsal/Somatik, Kaçınma/Tükenmişlik, Sosyal/Aile Baskısı) "
+        "türetilen 1.800 örneklik (600 Düşük, 600 Orta, 600 Yüksek) ortaokul/LGS çok modlu deneysel veri seti oluşturulmuştur. Modelin "
         "cümle kalıplarını ezberlemesini (data leakage) önlemek için Eğitim (1.200), Doğrulama (240) ve Test (360) "
         "kümelerinin açılış, gövde ve kapanış havuzları %100 birbirinden ayrık (disjoint) tutulmuş; ayrıca Türkçe "
         "olumsuzlama içeren zor negatifler ('Eskiden kalbim çarpardı ama artık panik yapmıyorum') ve sosyal "
@@ -231,21 +232,26 @@ def build_all() -> None:
         "kümesinde en yüksek Macro-F1 veren modelle Geç Füzyon (Late Fusion, w_metin=0.60, w_ses=0.40) kurulmuştur. "
         "Rehber öğretmen kuyruğu için tek günlük geçici sınav heyecanını süreğen kaygı artışından ayıran "
         "EWMA (α=0.35) + 7 Günlük Doğrusal Eğim önceliklendirme formülü geliştirilmiş ve 300 öğrencilik 14 günlük "
-        "kalabalık lise simülasyonunda (20 tekrarlı Monte Carlo ile) test edilmiştir."
+        "kalabalık ortaokul simülasyonunda (20 tekrarlı Monte Carlo ile) test edilmiştir."
     )
 
     # 5. BULGULAR
     doc.add_heading("5. BULGULAR", level=1)
     doc.add_heading("5.1. Klasik NLP, BERTurk, Ses Akustiği ve Çok Modlu Ablasyon Sonuçları", level=2)
+    tf_cm_low_to_high = by_id["text_tfidf_lr"]["confusion_matrix"][0][2]
+    be_cm_low_to_high = by_id["text_berturk"]["confusion_matrix"][0][2]
+    tf_cv_f1 = data["classic_nlp_baselines"]["TF-IDF + Lojistik Regresyon"]["cv5_macro_f1_mean"] * 100
+    be_gain = (by_id["text_berturk"]["macro_f1"] - by_id["text_tfidf_lr"]["macro_f1"]) * 100
     doc.add_paragraph(
-        "Tablo 1, sıfır şablon sızıntılı ayrık test setinde (n=360) tüm tek modlu ve çok modlu modellerin "
-        "performansını özetlemektedir. Kritik bulgu olarak, TF-IDF + Lojistik Regresyon eğitim içi çapraz doğrulamada "
-        "%99.78 Macro-F1 almasına rağmen, görülmemiş cümle yapıları ve Türkçe olumsuzlamalar içeren test setinde "
-        "%72.90 Macro-F1'e gerilemiş ve 33 düşük riskli öğrenciyi yanlışlıkla yüksek riskli olarak etiketlemiştir. "
-        "Bağlamsal dikkat mekanizmasına sahip ince ayarlı BERTurk ise Macro-F1'i %96.94'e (+24.04 puan artış) "
-        "çıkararak Düşük→Yüksek yanlış alarmlarını sıfıra indirmiştir. Önerilen BERTurk + Ses Çok Modlu Füzyon "
-        "modeli ise %97.50 Doğruluk, %97.50 Macro-F1, 0.9978 Macro ROC-AUC, %100.00 Yüksek Risk Duyarlılığı ve "
-        "%96.77 Yüksek Risk Kesinliği ile tüm tek modlu yaklaşımları geride bırakmıştır."
+        f"Tablo 1, sıfır şablon sızıntılı ayrık LGS test setinde (n=360) tüm tek modlu ve çok modlu modellerin "
+        f"performansını özetlemektedir. Kritik bulgu olarak, TF-IDF + Lojistik Regresyon eğitim içi çapraz doğrulamada "
+        f"%{tf_cv_f1:.2f} Macro-F1 almasına rağmen, görülmemiş cümle yapıları ve Türkçe olumsuzlamalar içeren test setinde "
+        f"%{by_id['text_tfidf_lr']['macro_f1']*100:.2f} Macro-F1'e gerilemiş ve {tf_cm_low_to_high} düşük riskli öğrenciyi yanlışlıkla yüksek riskli olarak etiketlemiştir. "
+        f"Bağlamsal dikkat mekanizmasına sahip ince ayarlı BERTurk ise Macro-F1'i %{by_id['text_berturk']['macro_f1']*100:.2f}'e (+{be_gain:.2f} puan artış) "
+        f"çıkararak Düşük→Yüksek yanlış alarmlarını {be_cm_low_to_high}'a indirmiştir. Önerilen BERTurk + Ses Çok Modlu Füzyon "
+        f"modeli ise %{by_id['fusion_berturk_audio']['accuracy']*100:.2f} Doğruluk, %{by_id['fusion_berturk_audio']['macro_f1']*100:.2f} Macro-F1, "
+        f"{by_id['fusion_berturk_audio']['roc_auc_ovr_macro']:.4f} Macro ROC-AUC, %{by_id['fusion_berturk_audio']['high_risk_recall']*100:.2f} Yüksek Risk Duyarlılığı ve "
+        f"%{by_id['fusion_berturk_audio']['high_risk_precision']*100:.2f} Yüksek Risk Kesinliği ile tüm tek modlu yaklaşımları geride bırakmıştır."
     )
 
     ab_rows = []
@@ -286,15 +292,19 @@ def build_all() -> None:
         f"(RTF={wh['real_time_factor_rtf']:.4f}, {wh['throughput_x_realtime']:.1f}x gerçek zamanlı) sürmüştür."
     )
 
-    doc.add_heading("5.3. 300 Öğrencilik Kalabalık Lise 14 Günlük Boylamsal EWMA Simülasyonu", level=2)
+    doc.add_heading("5.3. 300 Öğrencilik Kalabalık Ortaokul 14 Günlük Boylamsal EWMA Simülasyonu", level=2)
     doc.add_paragraph(
-        "Tablo 2 ve Şekil 5, 300 öğrencilik bir lisede (210 kararlı düşük risk + rastgele tek günlük sınav "
-        "sıçramaları, 60 orta/dalgalı, 30 yükselen yüksek riskli öğrenci) 14 günlük rehberlik triyaj simülasyonunu "
-        "göstermektedir. Önerilen EWMA (α=0.35) + 7 Günlük Eğim yöntemi, yükselen 30 öğrencinin tamamını (%100.0; "
-        "20-tekrarlı Monte Carlo: %100.0 ± 0.0) ortalama 1.83 günde (ilk 3 gün içinde) yakalarken, tek günlük "
-        "geçici sınav sıçramalarından kaynaklanan yanlış alarmları %53.19'dan %2.13'e (MC: %1.81 ± 1.05) indirmiştir. "
-        "Toplam rehberlik sevk sayısı tek günlük ham eşiğe göre 108'den 41'e düşerek rehber öğretmen iş yükünde "
-        "%62.04 (rastgele seçime göre %70.71) azalma ve %85.90 yanlış alarm düşüşü sağlanmıştır."
+        f"Tablo 2 ve Şekil 5, 300 öğrencilik bir ortaokulda (210 kararlı düşük risk + rastgele tek günlük sınav "
+        f"sıçramaları, 60 orta/dalgalı, 30 yükselen yüksek riskli öğrenci) 14 günlük rehberlik triyaj simülasyonunu "
+        f"göstermektedir. Önerilen EWMA (α=0.35) + 7 Günlük Eğim yöntemi, yükselen 30 öğrencinin %{m_c['early_detection_rate_3d_pct']:.1f}'ini "
+        f"(20-tekrarlı Monte Carlo: %{mc['method_c_proposed_ewma_trend']['early_detection_rate_3d_pct']['mean']:.1f} ± {mc['method_c_proposed_ewma_trend']['early_detection_rate_3d_pct']['std']:.1f}) "
+        f"ortalama {m_c['mean_days_to_detect']:.2f} günde (ilk 3 gün içinde) yakalarken, tek günlük geçici sınav sıçramalarından kaynaklanan "
+        f"yanlış alarmları %{m_b['spike_false_alarm_rate_pct']:.2f}'den %{m_c['spike_false_alarm_rate_pct']:.2f}'e "
+        f"(MC: %{mc['method_c_proposed_ewma_trend']['spike_false_alarm_rate_pct']['mean']:.2f} ± {mc['method_c_proposed_ewma_trend']['spike_false_alarm_rate_pct']['std']:.2f}) indirmiştir. "
+        f"Toplam rehberlik sevk sayısı tek günlük ham eşiğe göre {m_b['total_referrals']}'den {m_c['total_referrals']}'e düşerek "
+        f"rehber öğretmen iş yükünde %{m_c['counselor_triage_workload_reduction_vs_raw_pct']:.2f} "
+        f"(rastgele seçime göre %{m_c['counselor_triage_workload_reduction_vs_random_pct']:.2f}) azalma ve "
+        f"%{m_c['false_alarm_reduction_vs_raw_pct']:.2f} yanlış alarm düşüşü sağlanmıştır."
     )
 
     sim_rows = [
@@ -329,20 +339,20 @@ def build_all() -> None:
         sim_rows,
     )
     doc.add_paragraph("")
-    add_figure(doc, "fig4_longitudinal_simulation.png", "Şekil 5. 300 öğrencilik kalabalık lisede 14 günlük EWMA erken tespit ve sevk yükü analizi.")
+    add_figure(doc, "fig4_longitudinal_simulation.png", "Şekil 5. 300 öğrencilik kalabalık ortaokulda 14 günlük EWMA erken tespit ve sevk yükü analizi.")
 
     # 6. SONUÇ VE TARTIŞMA
     doc.add_heading("6. SONUÇ VE TARTIŞMA", level=1)
     doc.add_paragraph(
-        "Bu projede geliştirilen RehberNabız (SKET-AI) prototipi, kalabalık okullardaki rehberlik servislerinin "
-        "yüksek sınav kaygısını erken fark etme sorununa bilimsel, açıklanabilir ve 6698 Sayılı KVKK uyumlu bir "
-        "çözüm sunmuştur. Deneysel bulgular üç temel sonucu kanıtlamaktadır: (1) Sıfır şablon sızıntılı değerlendirmede "
-        "bağlamsal Türkçe BERTurk modeli, kelime torbası TF-IDF yaklaşımlarının başarısız olduğu olumsuzlama ve yeni "
-        "ifadelerde +24.04 puan Macro-F1 üstünlüğü sağlamıştır. (2) Ses akustik öznitelikleriyle yapılan çok modlu geç "
-        "füzyon, hem genel sınıflandırma başarımını (%97.50 Macro-F1) hem de yüksek risk kesinliğini (%96.77) en üst "
-        "düzeye taşımıştır. (3) Boylamsal EWMA + 7 günlük eğim triyajı, kalabalık bir okulda rehber öğretmenin "
-        "görüşme kapasitesini tek günlük geçici dalgalanmalarla tüketmeden gerçek yükselişteki tüm öğrencilere "
-        "ilk 3 gün içinde ulaşılmasını sağlamıştır."
+        f"Bu projede geliştirilen RehberNabız (SKET-AI) prototipi, kalabalık ortaokullardaki rehberlik servislerinin "
+        f"LGS sürecinde yüksek sınav kaygısını erken fark etme sorununa bilimsel, açıklanabilir ve 6698 Sayılı KVKK uyumlu bir "
+        f"çözüm sunmuştur. Deneysel bulgular üç temel sonucu kanıtlamaktadır: (1) Sıfır şablon sızıntılı değerlendirmede "
+        f"bağlamsal Türkçe BERTurk modeli, kelime torbası TF-IDF yaklaşımlarının başarısız olduğu olumsuzlama ve yeni "
+        f"ifadelerde +{be_gain:.2f} puan Macro-F1 üstünlüğü sağlamıştır. (2) Ses akustik öznitelikleriyle yapılan çok modlu geç "
+        f"füzyon, hem genel sınıflandırma başarımını (%{by_id['fusion_berturk_audio']['macro_f1']*100:.2f} Macro-F1) hem de yüksek risk kesinliğini "
+        f"(%{by_id['fusion_berturk_audio']['high_risk_precision']*100:.2f}) en üst düzeye taşımıştır. (3) Boylamsal EWMA + 7 günlük eğim triyajı, "
+        f"kalabalık bir ortaokulda rehber öğretmenin görüşme kapasitesini tek günlük geçici dalgalanmalarla tüketmeden gerçek "
+        f"yükselişteki tüm öğrencilere ilk 3 gün içinde ulaşılmasını sağlamıştır."
     )
     doc.add_paragraph(
         "Araştırmanın temel sınırlılığı, 18 yaş altı öğrenci mahremiyeti ve etik kurul gereklilikleri nedeniyle "
@@ -384,7 +394,7 @@ def build_all() -> None:
 
     # 3. Markdown Rapor Kopyası (.md)
     md_lines = [
-        "# Lise Öğrencilerinde Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (RehberNabız / SKET-AI)",
+        "# Ortaokul Öğrencilerinde (LGS Hazırlık) Sınav Kaygısını Ses ve Metin Analiziyle Erken Tespit Eden KVKK Uyumlu Destek Sistemi (RehberNabız / SKET-AI)",
         "",
         "**TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması** | **Alan:** Yazılım | **Tematik Alan:** Yapay Zeka / Sağlıklı Yaşam / Eğitim Teknolojileri",
         "",
@@ -394,7 +404,7 @@ def build_all() -> None:
         "**Anahtar Kelimeler:** Sınav Kaygısı, Doğal Dil İşleme (BERTurk), Ses Akustik Analizi, Çok Modlu Yapay Zeka, KVKK ve Mahremiyet.",
         "",
         "## 2. Amaç",
-        "Kalabalık liselerde rehber öğretmenlerin yüksek sınav kaygılı öğrencileri erken fark edebilmesini sağlayan, 6698 Sayılı KVKK uyumlu, sıfır ham ses depolamalı, çok modlu (metin + ses) ve açıklanabilir (XAI) bir karar destek sistemi geliştirmek.",
+        "Kalabalık ortaokullarda rehber öğretmenlerin LGS hazırlık sürecindeki yüksek sınav kaygılı öğrencileri erken fark edebilmesini sağlayan, 6698 Sayılı KVKK uyumlu, sıfır ham ses depolamalı, çok modlu (metin + ses) ve açıklanabilir (XAI) bir karar destek sistemi geliştirmek.",
         "",
         "## 3. Bulgular Özeti (Google Colab NVIDIA L4 GPU, n=360 Sıfır-Sızıntılı Test Seti)",
         "",

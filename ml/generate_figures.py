@@ -118,9 +118,9 @@ def fig1_model_ablation(data: dict) -> Path:
 def fig2_confusion_matrices(data: dict) -> Path:
     by_id = {r["id"]: r for r in data["multimodal_ablation_table"]}
     targets = [
-        ("text_tfidf_lr", "Sadece Metin: TF-IDF + LR\n(Macro-F1: %72.90)"),
-        ("text_berturk", "Sadece Metin: BERTurk (L4 GPU)\n(Macro-F1: %96.94)"),
-        ("fusion_berturk_audio", "Önerilen: BERTurk + Ses Füzyonu\n(Macro-F1: %97.50)"),
+        ("text_tfidf_lr", f"Sadece Metin: TF-IDF + LR\n(Macro-F1: %{by_id['text_tfidf_lr']['macro_f1']*100:.2f})"),
+        ("text_berturk", f"Sadece Metin: BERTurk (L4 GPU)\n(Macro-F1: %{by_id['text_berturk']['macro_f1']*100:.2f})"),
+        ("fusion_berturk_audio", f"Önerilen: BERTurk + Ses Füzyonu\n(Macro-F1: %{by_id['fusion_berturk_audio']['macro_f1']*100:.2f})"),
     ]
     labels = ["Düşük", "Orta", "Yüksek"]
 
@@ -302,7 +302,7 @@ def fig4_longitudinal_simulation(data: dict) -> Path:
     return out
 
 
-def fig5_kvkk_architecture() -> Path:
+def fig5_kvkk_architecture(data: dict) -> Path:
     fig, ax = plt.subplots(figsize=(12.2, 4.6), dpi=300)
     ax.set_xlim(0, 12.2)
     ax.set_ylim(0, 4.6)
@@ -335,12 +335,19 @@ def fig5_kvkk_architecture() -> Path:
         color="#1C262B",
     )
 
-    box(0.25, 1.35, 2.1, 2.3, "1. Öğrenci Girişi", "Anonim Kod:\nOGR-12-7F3A9B\n(Ad/TCKN Yok)\n\n• Günlük Metin\n• 15 sn Ses Kaydı\n• Açık Rıza Onayı", "#F6F5F0", SLATE)
+    box(0.25, 1.35, 2.1, 2.3, "1. Öğrenci Girişi", "Anonim Kod:\nOGR-8-7F3A9B\n(5-8. Sınıf / LGS)\n\n• Günlük Metin\n• 15 sn Ses Kaydı\n• Veli & Açık Rıza", "#F6F5F0", SLATE)
     box(2.8, 2.45, 2.35, 1.45, "2A. PII Maskeleme", "TCKN, Tel, E-posta,\nAd-Soyad Otomatik\n[MASKELENDİ]\n+ Kriz Güvenlik Katmanı", "#EAF3FB", BLUE)
     box(2.8, 0.7, 2.35, 1.45, "2B. Zero-Retention RAM", "Ham Ses Diske Yazılmaz!\n23 Akustik Öznitelik:\nF0, Jitter, Shimmer,\nDuraklama, MFCC -> Sil", "#E7F2EF", TEAL)
-    box(5.6, 2.45, 2.3, 1.45, "3A. Metin NLP + XAI", "BERTurk (Fine-Tuned)\n+ 4 Psikometrik Alt Boyut\n+ Kelime Katkı (XAI)\n(Test Macro-F1: %96.94)", "#FEF3E4", AMBER)
-    box(5.6, 0.7, 2.3, 1.45, "3B. Akustik Model", "HistGB / RandomForest\nProzodi Stres Skoru\n(Test Macro-F1: %88.10)", "#FEF3E4", AMBER)
-    box(8.35, 1.35, 3.6, 2.3, "4. Geç Füzyon & Rehberlik Triyajı", "Çok Modlu Füzyon (w=0.60/0.40)\nMacro-F1: %97.50 | HR-Recall: %100\n\nEWMA (α=0.35) + 7 Günlük Eğim\n• Tek Günlük Sıçrama Filtresi (%2.1 FA)\n• Çevrimdışı Eşleştirme Kasa Defteri\n• Klinik Tanı Değil — Karar Desteği", "#E9F6EF", SAGE)
+    by_id = {r["id"]: r for r in data["multimodal_ablation_table"]}
+    be_f1 = by_id["text_berturk"]["macro_f1"] * 100
+    au_f1 = by_id["audio_only"]["macro_f1"] * 100
+    fu_f1 = by_id["fusion_berturk_audio"]["macro_f1"] * 100
+    fu_hr = by_id["fusion_berturk_audio"]["high_risk_recall"] * 100
+    sp_fa = data["longitudinal_simulation_300_students"]["methods"]["method_c_proposed_ewma_trend"]["spike_false_alarm_rate_pct"]
+
+    box(5.6, 2.45, 2.3, 1.45, "3A. Metin NLP + XAI", f"BERTurk (Fine-Tuned)\n+ 4 Psikometrik Alt Boyut\n+ Kelime Katkı (XAI)\n(Test Macro-F1: %{be_f1:.2f})", "#FEF3E4", AMBER)
+    box(5.6, 0.7, 2.3, 1.45, "3B. Akustik Model", f"HistGB / RandomForest\nProzodi Stres Skoru\n(Test Macro-F1: %{au_f1:.2f})", "#FEF3E4", AMBER)
+    box(8.35, 1.35, 3.6, 2.3, "4. Geç Füzyon & Rehberlik Triyajı", f"Çok Modlu Füzyon (w=0.60/0.40)\nMacro-F1: %{fu_f1:.2f} | HR-Recall: %{fu_hr:.0f}\n\nEWMA (α=0.35) + 7 Günlük Eğim\n• Tek Günlük Sıçrama Filtresi (%{sp_fa:.1f} FA)\n• Çevrimdışı Eşleştirme Kasa Defteri\n• Klinik Tanı Değil — Karar Desteği", "#E9F6EF", SAGE)
 
     arrow(2.38, 2.85, 2.78, 3.15)
     arrow(2.38, 1.95, 2.78, 1.45)
@@ -374,7 +381,7 @@ def main() -> None:
         fig2_confusion_matrices(data),
         fig3_training_and_roc(data),
         fig4_longitudinal_simulation(data),
-        fig5_kvkk_architecture(),
+        fig5_kvkk_architecture(data),
     ]
     for p in paths:
         print("GENERATED:", p)

@@ -1,5 +1,5 @@
 """
-RehberNabız (SKET-AI) — Lise Öğrencilerinde Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi
+RehberNabız (SKET-AI) — Ortaokul Öğrencilerinde (LGS Hazırlık) Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi
 FastAPI REST API & Statik Arayüz Sunucusu (KVKK Uyumlu, Sıfır-PII, Sıfır-Ham-Ses)
 """
 
@@ -40,9 +40,9 @@ from ml.kvkk import (
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(
-    title="RehberNabız (SKET-AI) — Sınav Kaygısı Erken Tespit Sistemi",
-    description="TÜBİTAK 2204-A | Lise Öğrencilerinde Ses ve Metin Analiziyle KVKK Uyumlu Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi",
-    version="1.0.0",
+    title="RehberNabız (SKET-AI) — Ortaokul (LGS) Sınav Kaygısı Erken Tespit Sistemi",
+    description="TÜBİTAK 2204-A | Ortaokul Öğrencilerinde (LGS Hazırlık) Ses ve Metin Analiziyle KVKK Uyumlu Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi",
+    version="1.1.0",
 )
 
 app.add_middleware(
@@ -65,14 +65,14 @@ if FRONTEND_DIR.exists():
 
 # --- Pydantic Şemaları ---
 class RegisterRequest(BaseModel):
-    grade_level: str = Field(default="12", description="Sınıf düzeyi (9, 10, 11, 12)")
+    grade_level: str = Field(default="8", description="Sınıf düzeyi (5, 6, 7, 8)")
     consent_given: bool = Field(..., description="KVKK Aydınlatma ve Açık Rıza onayı")
     parent_consent_confirmed: bool = Field(default=True, description="18 yaş altı veli onamı teyidi")
 
 
 class TextAnalysisRequest(BaseModel):
     anon_id: str = Field(..., min_length=4, max_length=32)
-    grade_level: str = Field(default="12")
+    grade_level: str = Field(default="8")
     text: str = Field(..., min_length=5, max_length=2500)
     consent_given: bool = Field(default=True)
     save_to_history: bool = Field(default=True)
@@ -80,7 +80,7 @@ class TextAnalysisRequest(BaseModel):
 
 class DemoVoiceRequest(BaseModel):
     anon_id: str = Field(..., min_length=4, max_length=32)
-    grade_level: str = Field(default="12")
+    grade_level: str = Field(default="8")
     stress_level: int = Field(default=2, ge=0, le=2)
     text: Optional[str] = Field(default=None)
     consent_given: bool = Field(default=True)
@@ -151,7 +151,7 @@ def analyze_text_entry(req: TextAnalysisRequest) -> Dict[str, Any]:
 @app.post("/api/analyze/multimodal")
 async def analyze_multimodal_entry(
     anon_id: str = Form(...),
-    grade_level: str = Form("12"),
+    grade_level: str = Form("8"),
     text: Optional[str] = Form(None),
     consent_given: bool = Form(True),
     save_to_history: bool = Form(True),
@@ -221,7 +221,7 @@ def get_counselor_queue(
     """
     students = fetch_all_students_with_entries(DB_PATH)
     queue: List[Dict[str, Any]] = []
-    grade_buckets: Dict[str, List[float]] = {"9": [], "10": [], "11": [], "12": []}
+    grade_buckets: Dict[str, List[float]] = {"5": [], "6": [], "7": [], "8": []}
     tier_counts = {"ACİL": 0, "Yüksek Öncelik": 0, "Takip": 0, "Normal": 0}
     spike_filtered_count = 0
 
@@ -266,7 +266,7 @@ def get_counselor_queue(
     queue.sort(key=lambda x: (x["has_crisis"], x["priority_score"], x["trend_slope"]), reverse=True)
 
     grade_summary = []
-    for g in ["9", "10", "11", "12"]:
+    for g in ["5", "6", "7", "8"]:
         vals = grade_buckets.get(g, [])
         avg = round(sum(vals) / len(vals), 1) if vals else 0.0
         high_n = sum(1 for v in vals if v >= 72.0)
