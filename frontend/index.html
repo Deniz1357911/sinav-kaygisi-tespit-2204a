@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RehberNabız — Sınav Kaygısı Erken Tespit ve Rehberlik Destek Sistemi (TÜBİTAK 2204-A)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RN</div>
+        <div>
+          <div class="brand-title">RehberNabız <span class="badge-subtle">TÜBİTAK 2204-A</span></div>
+          <div class="brand-sub">Sınav Kaygısı Erken Tespit &amp; KVKK Uyumlu Rehberlik Karar Destek Sistemi</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Ana Görünümler">
+        <button class="nav-tab active" data-tab="student" role="tab" aria-selected="true">
+          Öğrenci Günlüğü &amp; Ses
+        </button>
+        <button class="nav-tab" data-tab="counselor" role="tab" aria-selected="false">
+          Rehberlik Önceliklendirme Paneli
+        </button>
+        <button class="nav-tab" data-tab="science" role="tab" aria-selected="false">
+          KVKK &amp; Bilimsel Bulgular
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="kvkk-ribbon">
+    <div class="container ribbon-inner">
+      <span class="pill-ok">KVKK 6698 Uyumlu</span>
+      <span>Kimlik bilgisi saklanmaz (HMAC-SHA256 anonim kod) • Ham ses kaydı diske yazılmaz (Zero-Retention RAM) • Klinik tanı koymaz, yalnızca rehberlik önceliklendirmesi sunar.</span>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- ============================================================ -->
+    <!-- TAB 1: ÖĞRENCİ ANONİM GÜNLÜK & SES KAYDI                     -->
+    <!-- ============================================================ -->
+    <section id="tab-student" class="tab-panel active">
+      <div class="grid-2-asym">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h1 class="page-h1">Anonim Günlük &amp; Kısa Ses Paylaşımı</h1>
+              <p class="muted">Bugün sınav hazırlığın nasıl hissettirdi? İster birkaç cümle yaz, ister 10–20 saniyelik ses kaydı ekle.</p>
+            </div>
+          </div>
+
+          <div class="anon-box">
+            <div class="anon-row">
+              <div class="field">
+                <label for="student-grade">Sınıf Düzeyi</label>
+                <select id="student-grade">
+                  <option value="12" selected>12. Sınıf (YKS)</option>
+                  <option value="11">11. Sınıf</option>
+                  <option value="10">10. Sınıf</option>
+                  <option value="9">9. Sınıf</option>
+                </select>
+              </div>
+              <div class="field grow">
+                <label for="student-anon-id">Anonim Öğrenci Kodu</label>
+                <input id="student-anon-id" type="text" class="mono" value="OGR-12-DEMO01" placeholder="OGR-12-XXXXXX" />
+              </div>
+              <div class="field align-end">
+                <button id="btn-gen-code" class="btn btn-secondary" type="button">Yeni Kod Üret</button>
+              </div>
+            </div>
+            <label class="consent-check">
+              <input id="student-consent" type="checkbox" checked />
+              <span>KVKK Aydınlatma Metni'ni okudum; verilerimin kimliksiz olarak yalnızca okul rehberlik desteği amacıyla işlenmesine (18 yaş altı veli onamı kapsamında) açık rıza veriyorum.</span>
+            </label>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Hızlı Test Senaryoları:</span>
+            <button type="button" class="chip" data-preset="low">Dengeli / Hazır</button>
+            <button type="button" class="chip" data-preset="med">Orta Gerginlik + PII Testi</button>
+            <button type="button" class="chip" data-preset="high">Yüksek Kaygı + Somatik</button>
+          </div>
+
+          <div class="field">
+            <label for="student-text">Günlük Metin (Opsiyonel — sesle birlikte veya tek başına)</label>
+            <textarea id="student-text" rows="5" placeholder="Örnek: Son denemede netlerim düştü, sınav yaklaştıkça kalbim çok hızlı atıyor ve gece uyuyamıyorum..."></textarea>
+          </div>
+
+          <div class="voice-panel">
+            <div class="voice-head">
+              <div>
+                <strong>Kısa Ses Kaydı (Akustik Prozodi Analizi)</strong>
+                <div class="muted small">Ham ses diske kaydedilmez; yalnızca F0/pitch, duraklama ve MFCC öznitelikleri RAM'de çıkarılır.</div>
+              </div>
+              <div class="voice-controls">
+                <button id="btn-record" type="button" class="btn btn-outline">Mikrofonla Kaydet</button>
+                <button id="btn-clear-audio" type="button" class="btn btn-ghost hidden">Sesi Temizle</button>
+              </div>
+            </div>
+
+            <canvas id="wave-canvas" width="600" height="68" aria-label="Ses dalga formu"></canvas>
+
+            <div class="voice-status-row">
+              <span id="voice-status" class="muted small">Ses kaydı eklenmedi (isteğe bağlı).</span>
+              <div class="demo-voice-btns">
+                <span class="muted small">Mikrofonsuz Akustik Test:</span>
+                <button type="button" class="chip chip-mini" data-demovoice="0">Sakin Ses</button>
+                <button type="button" class="chip chip-mini" data-demovoice="1">Gergin Ses</button>
+                <button type="button" class="chip chip-mini" data-demovoice="2">Yüksek Stres Sesi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button id="btn-analyze" type="button" class="btn btn-primary btn-lg">
+              Analiz Et ve Anonim Gönder
+            </button>
+            <span id="analyze-spinner" class="muted small hidden">Çok modlu NLP &amp; akustik analiz yapılıyor...</span>
+          </div>
+        </div>
+
+        <!-- Sağ Sütun: Öğrenci Destekleyici Sonuç Kartı -->
+        <div class="card" id="student-result-card">
+          <div class="empty-state" id="student-result-empty">
+            <div class="empty-icon">✦</div>
+            <h3>Destekleyici Geri Bildirim Alanı</h3>
+            <p class="muted">
+              Günlük notunu veya ses kaydını gönderdiğinde, yapay zeka analizinin sana özel destekleyici özetini,
+              4 psikometrik alt boyutu ve KVKK mahremiyet doğrulamasını burada göreceksin.
+            </p>
+            <div class="info-list">
+              <div><strong>Bilişsel Kuruntu:</strong> Başarısızlık düşüncesi, zihinsel blokaj</div>
+              <div><strong>Duyuşsal / Somatik:</strong> Çarpıntı, uyku bozukluğu, nefes darlığı</div>
+              <div><strong>Kaçınma / Tükenmişlik:</strong> Erteleme, odaklanma ve motivasyon kaybı</div>
+              <div><strong>Sosyal / Aile Baskısı:</strong> Kıyaslama ve yüksek beklenti hissi</div>
+            </div>
+          </div>
+
+          <div id="student-result-content" class="hidden">
+            <div id="feedback-banner" class="feedback-banner">
+              <div class="feedback-badge-row">
+                <span id="res-risk-pill" class="risk-pill">Düşük</span>
+                <span id="res-modality-pill" class="badge-subtle">Metin</span>
+                <span id="res-score-mono" class="mono score-big">0 / 100</span>
+              </div>
+              <h2 id="res-headline"></h2>
+              <p id="res-message"></p>
+              <div class="tip-box">
+                <strong>Bugün İçin Öneri:</strong> <span id="res-tip"></span>
+              </div>
+            </div>
+
+            <div id="pii-alert" class="pii-alert hidden">
+              <strong>KVKK Otomatik Maskeleme Uygulandı:</strong>
+              Metninizdeki kişisel veriler kaydedilmeden önce maskelendi:
+              <div id="pii-masked-preview" class="mono small mt-xs"></div>
+            </div>
+
+            <div class="section-block">
+              <h4>4 Psikometrik Alt Boyut Profili</h4>
+              <div id="res-subdims" class="bars-stack"></div>
+            </div>
+
+            <div class="section-block" id="res-xai-block">
+              <h4>Açıklanabilir Yapay Zeka (XAI) — Kararı Etkileyen İfadeler</h4>
+              <div id="res-xai-tags" class="tag-cloud"></div>
+            </div>
+
+            <div class="section-block hidden" id="res-acoustic-block">
+              <h4>Ses Akustik Göstergeleri (Zero-Retention)</h4>
+              <div id="res-acoustic-list" class="acoustic-grid"></div>
+            </div>
+
+            <p class="disclaimer-note" id="res-disclaimer"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: REHBER ÖĞRETMEN RİSK ÖNCELİKLENDİRME PANELİ           -->
+    <!-- ============================================================ -->
+    <section id="tab-counselor" class="tab-panel">
+      <div class="kpi-grid" id="counselor-kpis">
+        <div class="kpi-card">
+          <div class="kpi-label">Takip Edilen Anonim Profil</div>
+          <div class="kpi-value" id="kpi-total">—</div>
+          <div class="kpi-sub">Kalabalık okul kohortu (kimliksiz)</div>
+        </div>
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-label">Yüksek Öncelik / Acil</div>
+          <div class="kpi-value" id="kpi-high">—</div>
+          <div class="kpi-sub">Erken bireysel görüşme önerilen</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-label">Takip Düzeyi</div>
+          <div class="kpi-value" id="kpi-med">—</div>
+          <div class="kpi-sub">Grup rehberliği / yakın izlem</div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-label">EWMA ile Ayıklanan Sıçrama</div>
+          <div class="kpi-value" id="kpi-spikes">—</div>
+          <div class="kpi-sub">Tek günlük geçici stres (yanlış alarm önlendi)</div>
+        </div>
+      </div>
+
+      <!-- Sınıf Düzeyi Risk Isı Çubuğu -->
+      <div class="card compact-card">
+        <div class="card-header-inline">
+          <div>
+            <strong>Sınıf Düzeyine Göre Ortalama Kaygı Önceliği</strong>
+            <span class="muted small"> — YKS/TYT baskısının 11. ve 12. sınıflardaki yoğunluğu</span>
+          </div>
+          <div class="filter-controls">
+            <select id="filter-grade" aria-label="Sınıf Filtresi">
+              <option value="ALL">Tüm Sınıflar</option>
+              <option value="12">12. Sınıf</option>
+              <option value="11">11. Sınıf</option>
+              <option value="10">10. Sınıf</option>
+              <option value="9">9. Sınıf</option>
+            </select>
+            <select id="filter-tier" aria-label="Öncelik Filtresi">
+              <option value="ALL">Tüm Öncelikler</option>
+              <option value="ACİL">ACİL</option>
+              <option value="Yüksek Öncelik">Yüksek Öncelik</option>
+              <option value="Takip">Takip</option>
+              <option value="Normal">Normal</option>
+            </select>
+            <button id="btn-refresh-queue" type="button" class="btn btn-secondary">Yenile</button>
+          </div>
+        </div>
+        <div id="grade-heatmap" class="grade-grid"></div>
+      </div>
+
+      <!-- Master-Detail Öncelik Kuyruğu & Öğrenci İnceleme -->
+      <div class="counselor-split">
+        <div class="card queue-card">
+          <div class="card-header-inline">
+            <h3>Risk Önceliklendirme Kuyruğu (EWMA + Trend)</h3>
+            <span id="queue-count" class="badge-subtle">0 profil</span>
+          </div>
+          <div id="queue-list" class="queue-list"></div>
+        </div>
+
+        <div class="card detail-card" id="counselor-detail">
+          <div id="detail-empty" class="empty-state">
+            <div class="empty-icon">◈</div>
+            <h3>Anonim Öğrenci Profili Seçin</h3>
+            <p class="muted">Soldaki öncelik kuyruğundan bir anonim koda tıklayarak 14 günlük kaygı eğrisini, 4 psikometrik alt boyutu, XAI kelime analizini ve akustik göstergeleri inceleyebilirsiniz.</p>
+          </div>
+
+          <div id="detail-content" class="hidden">
+            <div class="detail-top">
+              <div>
+                <div class="detail-id-row">
+                  <span id="det-anon-id" class="mono detail-code"></span>
+                  <span id="det-grade" class="badge-subtle"></span>
+                  <span id="det-tier" class="risk-pill"></span>
+                  <span id="det-spike-badge" class="badge-info hidden">Tek Günlük Geçici Sıçrama</span>
+                </div>
+                <div class="muted small mt-xs" id="det-meta"></div>
+              </div>
+              <div class="detail-score-box">
+                <div class="muted small">Öncelik Skoru</div>
+                <div id="det-priority" class="mono detail-big-score"></div>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="card-header-inline">
+                <h4>Boylamsal Kaygı Eğrisi (Ham Skor &amp; EWMA Trend)</h4>
+                <span id="det-trend-label" class="badge-subtle"></span>
+              </div>
+              <div id="det-chart" class="svg-chart-wrap"></div>
+            </div>
+
+            <div class="grid-2-equal">
+              <div class="section-block">
+                <h4>Son Kayıt — 4 Psikometrik Alt Boyut</h4>
+                <div id="det-subdims" class="bars-stack"></div>
+              </div>
+              <div class="section-block">
+                <h4>XAI Açıklama &amp; Akustik Özet</h4>
+                <div id="det-xai" class="tag-cloud"></div>
+                <div id="det-acoustic" class="acoustic-mini mt-sm"></div>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h4>Son Anonim Paylaşımlar (PII Maskelenmiş)</h4>
+              <div id="det-entries" class="entries-log"></div>
+            </div>
+
+            <div class="section-block action-panel">
+              <h4>Rehber Öğretmen Müdahale Kaydı</h4>
+              <div class="action-row">
+                <select id="action-type">
+                  <option value="Görüşme Planlandı">Görüşme Planlandı</option>
+                  <option value="Görüşme Yapıldı">Görüşme Yapıldı</option>
+                  <option value="Takibe Alındı">Takibe Alındı</option>
+                  <option value="Veli Bilgilendirildi">Veli Bilgilendirildi</option>
+                </select>
+                <input id="action-note" type="text" placeholder="Kısa rehberlik notu (kimlik bilgisi yazmayınız)..." />
+                <button id="btn-save-action" type="button" class="btn btn-primary">Kaydet</button>
+              </div>
+              <div id="det-actions-list" class="actions-history"></div>
+              <div class="kvkk-erase-row">
+                <button id="btn-erase-student" type="button" class="btn btn-danger-ghost">
+                  KVKK Md. 7 — Bu Anonim Profilin Tüm Verilerini Kalıcı Sil
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: KVKK ŞEFFAFLIK & COLAB BİLİMSEL BULGULAR              -->
+    <!-- ============================================================ -->
+    <section id="tab-science" class="tab-panel">
+      <div class="grid-2-equal">
+        <div class="card">
+          <h3>6698 Sayılı KVKK Canlı Uyum Denetimi</h3>
+          <p class="muted small">Veritabanı şeması ve çalışma zamanı kuralları anlık doğrulanır.</p>
+          <div id="kvkk-db-proof" class="proof-grid"></div>
+          <div id="kvkk-principles" class="principles-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Canlı PII (Kişisel Veri) Maskeleme Testi</h3>
+          <p class="muted small">Jüri demosu: Öğrencinin yanlışlıkla ad-soyad, telefon, T.C. kimlik veya e-posta yazması durumunda sistemin anlık tepkisini test edin.</p>
+          <textarea id="pii-test-input" rows="4">Benim adım Zeynep Kaya, okul numaram 482. Telefonum 0532 456 78 90, e-postam zeynep@okul.edu.tr. Deneme sınavında kalbim çok çarpıyor.</textarea>
+          <div class="mt-sm">
+            <button id="btn-test-pii" type="button" class="btn btn-primary">PII Maskelemeyi Test Et</button>
+          </div>
+          <div id="pii-test-output" class="pii-output-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="card mt-md">
+        <div class="card-header-inline">
+          <div>
+            <h3>Yapay Zeka Model Karşılaştırması &amp; Çok Modlu Ablasyon Bulguları</h3>
+            <p class="muted small" id="colab-status-text">Google Colab NVIDIA L4 GPU deney sonuçları ve yerel üretim metrikleri yükleniyor...</p>
+          </div>
+          <button id="btn-reload-metrics" type="button" class="btn btn-secondary">Metrikleri Yenile</button>
+        </div>
+        <div id="science-ablation-wrap" class="table-wrap"></div>
+        <div id="science-simulation-wrap" class="sim-grid mt-md"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>RehberNabız (SKET-AI) — TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması Prototipi</span>
+      <span>KVKK 6698 • Sıfır Ham Ses Depolama • Karar Destek Sistemi (Tıbbi Tanı Değildir)</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

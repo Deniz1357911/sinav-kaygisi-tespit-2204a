@@ -1,0 +1,20 @@
+# Python & sanal ortam
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Çalışma zamanı veritabanı ve yerel model önbelleği (ilk açılışta otomatik üretilir)
+backend/*.db
+ml/models/*.joblib
+
+# Derlenen ikili paketler (GitHub Releases üzerinden dağıtılır)
+dist/
+docs/_guide_source.html
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
